@@ -2,14 +2,19 @@
 #
 # 收集可再分发的图形渲染栈:
 #   MoltenVK    —— macOS 上的 Vulkan 实现(unix 侧 winevulkan 依赖它)
+#   DXMT        —— d3d10/d3d11/dxgi -> Metal 转换层(基岩版真正使用的渲染后端)
 #   DXVK        —— d3d9/d3d10/d3d11/dxgi -> Vulkan 转换层
 #   vkd3d-proton—— d3d12 -> Vulkan 转换层
+#
+# 为什么基岩版必须用 DXMT 而不是 DXVK:DXVK 在适配器枚举阶段硬性要求 Vulkan
+# 的 geometryShader 特性,而 MoltenVK/Metal 没有几何着色器,于是 DXVK 直接
+# 返回 "No adapters found";DXMT 直接把 D3D11 翻译到 Metal,不经过 Vulkan。
 #
 # 说明:Apple Game Porting Toolkit 的 D3DMetal 不可再分发,不在此列,由用户自行安装。
 #
 # 环境变量:
 #   WORKDIR             工作目录(默认 <repo>/.work)
-#   MOLTENVK_VERSION / DXVK_VERSION / VKD3D_PROTON_VERSION
+#   MOLTENVK_VERSION / DXMT_VERSION / DXVK_VERSION / VKD3D_PROTON_VERSION
 #   OUT                 产物目录(默认 <repo>/artifacts/runtime/render)
 
 set -euo pipefail
@@ -18,6 +23,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKDIR="${WORKDIR:-$REPO_ROOT/.work}"
 OUT="${OUT:-$REPO_ROOT/artifacts/runtime/render}"
 MOLTENVK_VERSION="${MOLTENVK_VERSION:-1.4.2}"
+DXMT_VERSION="${DXMT_VERSION:-0.81}"
 DXVK_VERSION="${DXVK_VERSION:-3.1.1}"
 VKD3D_PROTON_VERSION="${VKD3D_PROTON_VERSION:-3.0.1}"
 DL="$WORKDIR/render-download"
@@ -31,7 +37,7 @@ fetch() { # fetch <url> <输出文件名>
 }
 
 rm -rf "$OUT"
-mkdir -p "$OUT/lib" "$OUT/vulkan/icd.d" "$OUT/dxvk" "$OUT/vkd3d-proton" "$OUT/licenses"
+mkdir -p "$OUT/lib" "$OUT/vulkan/icd.d" "$OUT/dxmt" "$OUT/dxvk" "$OUT/vkd3d-proton" "$OUT/licenses"
 
 log "MoltenVK $MOLTENVK_VERSION"
 fetch "https://github.com/KhronosGroup/MoltenVK/releases/download/v${MOLTENVK_VERSION}/MoltenVK-macos.tar" MoltenVK-macos.tar
@@ -60,6 +66,21 @@ cat > "$OUT/vulkan/icd.d/MoltenVK_icd.json" <<'JSON'
   }
 }
 JSON
+
+log "DXMT $DXMT_VERSION"
+fetch "https://github.com/3Shain/dxmt/releases/download/v${DXMT_VERSION}/dxmt-v${DXMT_VERSION}.tar.gz" "dxmt-${DXMT_VERSION}.tar.gz"
+rm -rf "$DL/dxmt"; mkdir -p "$DL/dxmt"
+tar -xf "$DL/dxmt-${DXMT_VERSION}.tar.gz" -C "$DL/dxmt"
+DXMT_WIN="$(find "$DL/dxmt" -type d -name x86_64-windows | head -1)"
+DXMT_UNIX="$(find "$DL/dxmt" -type d -name x86_64-unix | head -1)"
+test -n "$DXMT_WIN" || { echo "DXMT 包中未找到 x86_64-windows 目录" >&2; exit 1; }
+test -n "$DXMT_UNIX" || { echo "DXMT 包中未找到 x86_64-unix 目录" >&2; exit 1; }
+# 只取基岩版会用到的四个模块。nvapi64/nvngx 是 DLSS 相关,放进系统目录会让
+# 游戏的 DLSS 探测走到 DXMT 的 NVAPI 实现上,反而破坏启动。
+cp "$DXMT_WIN/d3d11.dll" "$DXMT_WIN/d3d10core.dll" "$DXMT_WIN/dxgi.dll" "$DXMT_WIN/winemetal.dll" "$OUT/dxmt/"
+# winemetal.so 是 Wine unixlib,启动时会由 MChub 复制进 wine/lib/wine/x86_64-unix。
+cp "$DXMT_UNIX/winemetal.so" "$OUT/dxmt/"
+find "$DL/dxmt" -iname 'LICENSE*' -o -iname 'COPYING*' | head -1 | while read -r f; do cp "$f" "$OUT/licenses/DXMT-LICENSE"; done
 
 log "DXVK $DXVK_VERSION"
 fetch "https://github.com/doitsujin/dxvk/releases/download/v${DXVK_VERSION}/dxvk-${DXVK_VERSION}.tar.gz" "dxvk-${DXVK_VERSION}.tar.gz"

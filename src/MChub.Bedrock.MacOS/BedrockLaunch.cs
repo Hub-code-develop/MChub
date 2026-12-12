@@ -53,6 +53,7 @@ public sealed class BedrockLaunch : IBedrockLaunch
 
         await EnsurePrefixAsync(runtime, cancellationToken).ConfigureAwait(false);
         EnsureWinAppSdkBootstrapStub(runtime);
+        EnsureDirect3DMetal(runtime);
         if (Authentication != null)
             await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
         else
@@ -153,6 +154,54 @@ public sealed class BedrockLaunch : IBedrockLaunch
                 CommonLanguageManager.Instance.bedrockLaunch_macWinAppSdkStubFailed.CurrentValue(),
                 exception.Message));
         }
+    }
+
+    /// <summary>
+    /// 部署 DXMT(d3d10/d3d11/dxgi -> Metal)。基岩版的 RenderDragon 走 D3D11,DXVK 在
+    /// macOS 上因 MoltenVK 缺少 geometryShader 无法建出适配器,所以这里换成 DXMT。
+    /// </summary>
+    /// <remarks>
+    /// Wine 解析 native DLL 时并不使用 <c>WINEDLLPATH</c>:它按标准 Windows 搜索顺序查找
+    /// (实例目录 → system32 → …),GDK 版部分加载还会限制在 system32。因此 PE 模块必须
+    /// 同时落到实例目录和前缀 system32;只有 <c>winemetal.so</c>(Wine unixlib)放在
+    /// wine 的 <c>x86_64-unix</c> 目录下。
+    /// </remarks>
+    private void EnsureDirect3DMetal(MacBedrockRuntime runtime)
+    {
+        if (runtime.Bundled is not { } bundled) return;
+        var source = bundled.DxmtDirectory;
+        if (!File.Exists(Path.Combine(source, "d3d11.dll")))
+        {
+            Log(BedrockLogLevel.Warning,
+                CommonLanguageManager.Instance.bedrockLaunch_macDirect3DMetalMissing.CurrentValue());
+            return;
+        }
+
+        try
+        {
+            if (File.Exists(bundled.DxmtUnixLibrary))
+                File.Copy(bundled.DxmtUnixLibrary,
+                    Path.Combine(bundled.WineUnixLibraryDirectory, "winemetal.so"), true);
+
+            Directory.CreateDirectory(runtime.System32);
+            foreach (var module in new[] { "d3d11.dll", "d3d10core.dll", "dxgi.dll", "winemetal.dll" })
+            {
+                var from = Path.Combine(source, module);
+                if (!File.Exists(from)) continue;
+                File.Copy(from, Path.Combine(_instanceConfig.InstancePath, module), true);
+                File.Copy(from, Path.Combine(runtime.System32, module), true);
+            }
+        }
+        catch (IOException exception)
+        {
+            Log(BedrockLogLevel.Warning, string.Format(
+                CommonLanguageManager.Instance.bedrockLaunch_macDirect3DMetalFailed.CurrentValue(),
+                exception.Message));
+            return;
+        }
+
+        Log(BedrockLogLevel.Information,
+            CommonLanguageManager.Instance.bedrockLaunch_macDirect3DMetalReady.CurrentValue());
     }
 
     private async Task EnsurePrefixAsync(MacBedrockRuntime runtime, CancellationToken cancellationToken)

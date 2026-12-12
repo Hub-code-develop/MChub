@@ -62,13 +62,27 @@ public sealed class McbeMacOSRuntime
 
     public string Vkd3dProtonDirectory => Path.Combine(RenderRoot, "vkd3d-proton");
 
+    /// <summary>
+    /// DXMT(d3d10/d3d11/dxgi -> Metal)模块目录。DXVK 依赖 Vulkan 的 geometryShader,
+    /// 而 MoltenVK/Metal 没有几何着色器,所以 macOS 上唯一可用的 D3D11 后端是 DXMT。
+    /// </summary>
+    public string DxmtDirectory => Path.Combine(RenderRoot, "dxmt");
+
+    /// <summary>DXMT 的 Wine unixlib(winemetal.so),需放进 <see cref="WineUnixLibraryDirectory"/>。</summary>
+    public string DxmtUnixLibrary => Path.Combine(DxmtDirectory, "winemetal.so");
+
+    /// <summary>DXMT 的 PE 模块(d3d11.dll 等),需放进实例目录与前缀 system32。</summary>
+    public string DxmtWindowsModule(string fileName) => Path.Combine(DxmtDirectory, fileName);
+
     /// <summary>必需文件是否齐全。</summary>
     public bool IsComplete =>
         File.Exists(WineBinary) &&
         File.Exists(Path.Combine(WineWindowsLibraryDirectory, "xgameruntime.dll")) &&
         File.Exists(Path.Combine(WineUnixLibraryDirectory, "xgameruntime.so")) &&
         File.Exists(XodusServiceBinary) &&
-        File.Exists(MoltenVkLibrary);
+        File.Exists(MoltenVkLibrary) &&
+        File.Exists(DxmtWindowsModule("d3d11.dll")) &&
+        File.Exists(DxmtUnixLibrary);
 
     public static McbeMacOSRuntime ForRoot(string root) => new(root);
 
