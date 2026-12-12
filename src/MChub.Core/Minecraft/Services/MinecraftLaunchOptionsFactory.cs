@@ -1,4 +1,5 @@
 using MChub.Core.App.Events;
+using MChub.Core.Classes;
 using MChub.Core.Const;
 using MChub.Core.Minecraft;
 using MChub.Core.Minecraft.Classes;
@@ -11,51 +12,43 @@ public static class MinecraftLaunchOptionsFactory
     public static MinecraftLaunchOptions Create(MinecraftInstance instance, Action<MinecraftLogSession>? openLog = null)
     {
         var javaConfig = instance.JavaConfig;
-        var overrideAdvanced = instance.Config.EnableOverrideAdvancedOptions;
+        var global = Data.ConfigEntry;
+
+        // HMCL-style resolution: per-instance value wins, global is the fallback.
+        // Nullable overrides mean "not customized by this instance" -> follow global.
+        // String fields fall back when blank. No master gate: what the user sets takes effect.
+        static string? Pick(string? instanceValue, string? globalValue) =>
+            string.IsNullOrWhiteSpace(instanceValue) ? globalValue : instanceValue;
+
+        var visibility = javaConfig?.OverrideMChubVisibleMode
+                         ?? (instance.Config.MChubVisibleMode != MChubVisibleMode.NoOperation
+                             ? instance.Config.MChubVisibleMode
+                             : global.MChubVisibleMode);
 
         return new MinecraftLaunchOptions
         {
-            Account = Data.ConfigEntry.UsingMinecraftMinecraftAccount,
-            BedrockAccount = Data.ConfigEntry.UsingBedrockAccount,
-            EnableBedrockAccountInjection = Data.ConfigEntry.EnableBedrockAccountInjection,
-            EnableGameOverlay = overrideAdvanced && javaConfig != null
-                ? javaConfig.EnableGameOverlay
-                : Data.ConfigEntry.EnableGameOverlay,
-            IsFullscreen = overrideAdvanced && javaConfig != null
-                ? javaConfig.EnableFullscreen
-                : Data.ConfigEntry.EnableFullscreen,
+            Account = global.UsingMinecraftMinecraftAccount,
+            BedrockAccount = global.UsingBedrockAccount,
+            EnableBedrockAccountInjection = global.EnableBedrockAccountInjection,
+            EnableGameOverlay = javaConfig?.OverrideGameOverlay ?? global.EnableGameOverlay,
+            IsFullscreen = javaConfig?.OverrideFullscreen ?? global.EnableFullscreen,
             ShowGameOverlay = UiEvents.ShowGameOverlay,
-            JavaRuntimes = Data.ConfigEntry.JavaRuntimes,
-            JavaVersionDefaults = Data.ConfigEntry.JavaVersionDefaultPaths,
-            WindowWidth = overrideAdvanced && javaConfig != null
-                ? javaConfig.MinecraftWindowWidth
-                : Data.ConfigEntry.MinecraftWindowWidth,
-            WindowHeight = overrideAdvanced && javaConfig != null
-                ? javaConfig.MinecraftWindowHeight
-                : Data.ConfigEntry.MinecraftWindowHeight,
-            MaxMemory = Data.ConfigEntry.MinecraftMaxMemory,
-            AutoSetJavaHighPerformanceGpu = Data.ConfigEntry.AutoSetJavaHighPerformanceGpu,
-            AutoOptimizeMemoryBeforeGameLaunch = Data.ConfigEntry.AutoOptimizeMemoryBeforeGameLaunch,
-            SetChineseLanguageOnLaunch = overrideAdvanced && javaConfig != null
-                ? javaConfig.AutoSetChineseLanguage
-                : Data.ConfigEntry.AutoSetChineseLanguage,
-            WindowTitle = overrideAdvanced && javaConfig != null && !string.IsNullOrWhiteSpace(javaConfig.OverrideMinecraftWindowTitle)
-                ? javaConfig.OverrideMinecraftWindowTitle
-                : Data.ConfigEntry.OverrideMinecraftWindowTitle,
-            JvmArguments = overrideAdvanced && javaConfig != null && !string.IsNullOrWhiteSpace(javaConfig.JvmArgs)
-                ? javaConfig.JvmArgs
-                : Data.ConfigEntry.JvmArgs,
-            BeforeLaunchCommand = overrideAdvanced && javaConfig != null && !string.IsNullOrWhiteSpace(javaConfig.BeforeLaunchCommand)
-                ? javaConfig.BeforeLaunchCommand
-                : Data.ConfigEntry.BeforeLaunchCommand,
-            AfterLaunchCommand = overrideAdvanced && javaConfig != null && !string.IsNullOrWhiteSpace(javaConfig.AfterLaunchCommand)
-                ? javaConfig.AfterLaunchCommand
-                : Data.ConfigEntry.AfterLaunchCommand,
-            WrapperCommand = overrideAdvanced && javaConfig != null && !string.IsNullOrWhiteSpace(javaConfig.PackagedCommand)
-                ? javaConfig.PackagedCommand
-                : Data.ConfigEntry.PackagedCommand,
-            GameStarted = () => MChubVisibilityService.OnGameStarted(
-                overrideAdvanced ? instance.Config.MChubVisibleMode : Data.ConfigEntry.MChubVisibleMode),
+            JavaRuntimes = global.JavaRuntimes,
+            JavaVersionDefaults = global.JavaVersionDefaultPaths,
+            WindowWidth = javaConfig?.MinecraftWindowWidth ?? global.MinecraftWindowWidth,
+            WindowHeight = javaConfig?.MinecraftWindowHeight ?? global.MinecraftWindowHeight,
+            MaxMemory = javaConfig?.EnableOverrideMaxMemory == true && javaConfig.MinecraftMaxMemory > 0
+                ? javaConfig.MinecraftMaxMemory
+                : global.MinecraftMaxMemory,
+            AutoSetJavaHighPerformanceGpu = javaConfig?.OverrideHighPerformanceGpu ?? global.AutoSetJavaHighPerformanceGpu,
+            AutoOptimizeMemoryBeforeGameLaunch = javaConfig?.OverrideOptimizeMemory ?? global.AutoOptimizeMemoryBeforeGameLaunch,
+            SetChineseLanguageOnLaunch = javaConfig?.OverrideSetChineseLanguage ?? global.AutoSetChineseLanguage,
+            WindowTitle = Pick(javaConfig?.OverrideMinecraftWindowTitle, global.OverrideMinecraftWindowTitle),
+            JvmArguments = Pick(javaConfig?.JvmArgs, global.JvmArgs),
+            BeforeLaunchCommand = Pick(javaConfig?.BeforeLaunchCommand, global.BeforeLaunchCommand),
+            AfterLaunchCommand = Pick(javaConfig?.AfterLaunchCommand, global.AfterLaunchCommand),
+            WrapperCommand = Pick(javaConfig?.PackagedCommand, global.PackagedCommand),
+            GameStarted = () => MChubVisibilityService.OnGameStarted(visibility),
             GameExited = MChubVisibilityService.OnGameExited,
             AccountRefreshed = UpdateMicrosoftAccount,
             BedrockAccountRefreshed = UpdateBedrockAccount,

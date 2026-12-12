@@ -912,6 +912,15 @@ public partial class JavaInstanceConfig : MinecraftInstanceConfig
     [ObservableProperty] public partial string? BeforeLaunchCommand { get; set; }
     [ObservableProperty] public partial string? AfterLaunchCommand { get; set; }
     [ObservableProperty] public partial string? PackagedCommand { get; set; }
+
+    // HMCL-style per-instance overrides. null = follow the global setting.
+    // Nullable keeps old configs intact: a missing field naturally means "use global".
+    [ObservableProperty] public partial bool? OverrideSetChineseLanguage { get; set; }
+    [ObservableProperty] public partial bool? OverrideGameOverlay { get; set; }
+    [ObservableProperty] public partial bool? OverrideFullscreen { get; set; }
+    [ObservableProperty] public partial bool? OverrideHighPerformanceGpu { get; set; }
+    [ObservableProperty] public partial bool? OverrideOptimizeMemory { get; set; }
+    [ObservableProperty] public partial MChubVisibleMode? OverrideMChubVisibleMode { get; set; }
 }
 
 public enum MinecraftInstanceType
