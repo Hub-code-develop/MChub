@@ -1,17 +1,17 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.DownloadPages.JavaResourceSearchView"
     x:DataType="local:JavaResourceSearchViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:loc="using:MChub.Localization"
     xmlns:local="clr-namespace:MChub.Views.Pages.DownloadPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:owned="clr-namespace:MChub.Views.Components"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="12,0,12,0">
         <StackPanel DockPanel.Dock="Top" Spacing="8">
@@ -23,7 +23,7 @@
                         Margin="5,10,0,0"
                         Text="{Binding StatusText}" />
                 </StackPanel>
-                <tio:Pagination
+                <ui:FluentPagination
                     Command="{Binding GoToPageCommand}"
                     CommandParameter="{Binding CurrentPage}"
                     CurrentPage="{Binding CurrentPage}"
@@ -201,7 +201,7 @@
                 HorizontalAlignment="Left"
                 IsVisible="{Binding HasError}" />
         </StackPanel>
-        <controls:ScrollView Classes="Flat" Margin="0,10,0,0">
+        <ui:FluentScrollView Classes="Flat" Margin="0,10,0,0">
             <Panel>
                 <ItemsRepeater ItemsSource="{Binding Results}" Margin="0,0,10,0">
                     <ItemsRepeater.Layout>
@@ -422,6 +422,6 @@
                     Text="{Binding EmptyText}"
                     VerticalAlignment="Top" />
             </Panel>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
     </DockPanel>
 </UserControl>

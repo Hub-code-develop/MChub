@@ -1,11 +1,11 @@
-﻿<UserControl
-    d:DesignHeight="600"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="600"
     d:DesignWidth="1000"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.InstancePages.BedrockServers"
     x:DataType="instancePages:BedrockServers"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:instancePages="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:loc="using:MChub.Localization"
@@ -86,7 +86,7 @@
                 Margin="0,8,0,0"
                 Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.bedrockservers_empty}}" />
         </DockPanel>
-        <controls:ScrollView Classes="Flat" Margin="0,10,0,0">
+        <ui:FluentScrollView Classes="Flat" Margin="0,10,0,0">
             <ItemsRepeater ItemsSource="{Binding FilteredItems}" Margin="0,0,10,0">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout
@@ -239,6 +239,6 @@
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
     </DockPanel>
 </UserControl>

@@ -3,7 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:components="clr-namespace:MChub.Views.Components"
     xmlns:fa="using:FluentAvalonia.UI.Controls"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ItemsRepeater ItemsSource="{x:Static components:ResourceSearchSkeleton.Items}" Margin="0,0,10,0">
         <ItemsRepeater.Layout>

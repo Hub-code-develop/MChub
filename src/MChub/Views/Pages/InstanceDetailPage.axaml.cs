@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,6 +11,7 @@ using Tio.Avalonia.Standard.Tab.Interface;
 using TioUi.Controls;
 
 using MChub.Module;
+using MChub.Fluent.Controls;
 namespace MChub.Views.Pages;
 
 public partial class InstanceDetailPage : UserControl, ITioTabPage
@@ -82,8 +83,8 @@ public partial class InstanceDetailPage : UserControl, ITioTabPage
     {
         if (pageType == null) return;
         ViewModel.NavigateType(pageType);
-        var navMenu = this.FindControl<NavMenu>("NavMenu");
-        var item = navMenu?.Items.OfType<NavMenuItem>()
+        var navMenu = this.FindControl<FluentNavMenu>("FluentNavMenu");
+        var item = navMenu?.Items.OfType<FluentNavMenuItem>()
             .FirstOrDefault(x => x.CommandParameter is Type type && type == pageType);
         if (item != null)
             navMenu!.SelectedItem = item;

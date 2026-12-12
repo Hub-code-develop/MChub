@@ -1,8 +1,8 @@
-﻿<UserControl
-    x:Class="MChub.Views.Pages.InstancePages.BedrockWorlds"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     x:Class="MChub.Views.Pages.InstancePages.BedrockWorlds"
     x:DataType="local:BedrockWorlds"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:loc="using:MChub.Localization"
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -69,7 +69,7 @@
                 Margin="0,8,0,0"
                 Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.bedrockworlds_empty}}" />
         </DockPanel>
-        <controls:ScrollView Classes="Flat" Margin="0,10,0,0">
+        <ui:FluentScrollView Classes="Flat" Margin="0,10,0,0">
             <ItemsRepeater ItemsSource="{Binding FilteredItems}" Margin="0,0,10,0">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout
@@ -166,6 +166,6 @@
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
     </DockPanel>
 </UserControl>

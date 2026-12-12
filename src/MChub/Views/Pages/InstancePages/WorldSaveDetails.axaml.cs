@@ -15,6 +15,7 @@ using Tio.Avalonia.Standard.Tab.Gateway;
 using TioUi.Common.Interfaces;
 using TioUi.Controls;
 
+using MChub.Fluent.Controls;
 namespace MChub.Views.Pages.InstancePages;
 
 public partial class WorldSaveDetails : UserControl
@@ -26,7 +27,7 @@ public partial class WorldSaveDetails : UserControl
 
     private void NavMenu_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if ((sender as NavMenu)?.SelectedItem is NavMenuItem { Tag: WorldSaveDetailsPage page })
+        if ((sender as FluentNavMenu)?.SelectedItem is FluentNavMenuItem { Tag: WorldSaveDetailsPage page })
             ((WorldSaveDetailsViewModel)DataContext).SelectedPage = page;
     }
 

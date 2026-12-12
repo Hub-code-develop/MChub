@@ -1,5 +1,5 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Components.Operations.Account.SelectAccountType"
@@ -9,7 +9,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:loc="using:MChub.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
         <Style Selector="Border.account-card">
@@ -29,12 +29,12 @@
             FontWeight="600"
             Grid.Row="0"
             Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.selectaccounttype_title}}" />
-        <tio:Form
+        <ui:FluentForm
             Grid.Row="1"
             HorizontalAlignment="Center"
             LabelPosition="Top"
             Margin="0,-10,0,15">
-            <tio:FormItem Label="">
+            <ui:FluentFormItem Label="">
                 <StackPanel Spacing="4">
                     <DataValidationErrors>
                         <ItemsControl ItemsSource="{Binding AuthServers}" Width="368">
@@ -104,8 +104,8 @@
                         </ItemsControl>
                     </DataValidationErrors>
                 </StackPanel>
-            </tio:FormItem>
-        </tio:Form>
+            </ui:FluentFormItem>
+        </ui:FluentForm>
         <StackPanel
             Grid.Row="2"
             HorizontalAlignment="Right"

@@ -1,4 +1,4 @@
-﻿using Avalonia.Controls;
+using Avalonia.Controls;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,6 +16,7 @@ using TioUi.Controls;
 using MChub.Module;
 using MChub.ViewModels;
 
+using MChub.Fluent.Controls;
 namespace MChub.Views.Pages;
 
 [AggregatedSearchPage("pages_download", "pages_downloadPath", "DownloadPage")]
@@ -44,7 +45,7 @@ public partial class DownloadPage : Dsc, ITioTabPage
 
     private void RestoreNavState()
     {
-        var navMenu = this.FindControl<NavMenu>("NavMenu");
+        var navMenu = this.FindControl<FluentNavMenu>("FluentNavMenu");
         if (navMenu is null) return;
 
         WireNavPersistence(navMenu);
@@ -60,7 +61,7 @@ public partial class DownloadPage : Dsc, ITioTabPage
             navMenu.SelectedItem = target;
     }
 
-    private void WireNavPersistence(NavMenu navMenu)
+    private void WireNavPersistence(FluentNavMenu navMenu)
     {
         WireCollapsePersistence("JavaEditionNavItem", value => Data.ConfigEntry.DownloadJavaEditionExpanded = !value);
         WireCollapsePersistence("BedrockEditionNavItem", value => Data.ConfigEntry.DownloadBedrockEditionExpanded = !value);
@@ -69,19 +70,19 @@ public partial class DownloadPage : Dsc, ITioTabPage
 
     private void WireCollapsePersistence(string itemName, Action<bool> setter)
     {
-        if (this.FindControl<NavMenuItem>(itemName) is not { } item) return;
+        if (this.FindControl<FluentNavMenuItem>(itemName) is not { } item) return;
         item.PropertyChanged += (_, e) =>
         {
-            if (e.Property == NavMenuItem.IsVerticalCollapsedProperty)
+            if (e.Property == FluentNavMenuItem.IsVerticalCollapsedProperty)
                 setter(item.IsVerticalCollapsed);
         };
     }
 
-    private static IEnumerable<NavMenuItem> GetLeafItems(ItemsControl parent)
+    private static IEnumerable<FluentNavMenuItem> GetLeafItems(ItemsControl parent)
     {
-        foreach (var item in parent.Items.OfType<NavMenuItem>())
+        foreach (var item in parent.Items.OfType<FluentNavMenuItem>())
         {
-            if (item.Items.OfType<NavMenuItem>().Any())
+            if (item.Items.OfType<FluentNavMenuItem>().Any())
             {
                 foreach (var child in GetLeafItems(item))
                     yield return child;

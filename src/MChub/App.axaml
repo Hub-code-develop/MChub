@@ -4,7 +4,7 @@
     x:Class="MChub.App"
     xmlns="https://github.com/avaloniaui"
     xmlns:fluentAvalonia="using:FluentAvalonia.Styling"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <Application.Resources>
         <ResourceDictionary>
@@ -17,13 +17,13 @@
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
-        <tio:TioUiTheme Language="zh_cn" />
         <StyleInclude Source="avares://Irihi.Lingua.Core/Themes/Generic.axaml" />
         <StyleInclude Source="/Styles/AvaloniaEdit.axaml" />
         <StyleInclude Source="/Styles/Tab.axaml" />
         <StyleInclude Source="/Styles/NavMenu.axaml" />
         <StyleInclude Source="/Styles/Style.axaml" />
         <StyleInclude Source="/Styles/ScrollView.axaml" />
+        <StyleInclude Source="/Styles/FluentControls.axaml" />
         <StyleInclude Source="avares://AsyncImageLoader.Avalonia/AdvancedImage.axaml" />
         <Style Selector="Popup">
             <Setter Property="InheritsTransform" Value="True" />

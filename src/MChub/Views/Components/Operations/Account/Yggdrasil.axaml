@@ -1,5 +1,5 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Components.Operations.Account.Yggdrasil"
@@ -38,11 +38,11 @@
             HorizontalAlignment="Stretch"
             IsVisible="{Binding !IsError}"
             Margin="0,10,0,15">
-            <tio:Form
+            <ui:FluentForm
                 HorizontalAlignment="Stretch"
                 IsVisible="{Binding !IsAuthing}"
                 LabelPosition="Top">
-                <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_builtInServerLabel}}">
+                <ui:FluentFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_builtInServerLabel}}">
                     <StackPanel Spacing="4">
                         <ComboBox
                             HorizontalAlignment="Stretch"
@@ -55,8 +55,8 @@
                             </ComboBox.ItemTemplate>
                         </ComboBox>
                     </StackPanel>
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_apiUrlLabel}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_apiUrlLabel}}">
                     <StackPanel Spacing="4">
                         <DataValidationErrors>
                             <TextBox
@@ -65,15 +65,15 @@
                                 tio:FocusHelper.DialogFocusHint="True" />
                         </DataValidationErrors>
                     </StackPanel>
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_usernameLabel}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_usernameLabel}}">
                     <StackPanel Spacing="4">
                         <DataValidationErrors>
                             <TextBox PlaceholderText="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_usernamePlaceholder}}" Text="{Binding Username}" />
                         </DataValidationErrors>
                     </StackPanel>
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_passwordLabel}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.yggdrasil_passwordLabel}}">
                     <StackPanel Spacing="4">
                         <DataValidationErrors>
                             <TextBox
@@ -82,8 +82,8 @@
                                 Text="{Binding Password}" />
                         </DataValidationErrors>
                     </StackPanel>
-                </tio:FormItem>
-            </tio:Form>
+                </ui:FluentFormItem>
+            </ui:FluentForm>
         </Border>
         <StackPanel
             Grid.Row="2"

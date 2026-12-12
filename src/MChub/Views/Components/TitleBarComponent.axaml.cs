@@ -28,6 +28,7 @@ using TioUi.Controls;
 using TioUi.Controls.Options;
 using MultiplayerPage = MChub.Views.Pages.ToolsPages.MultiplayerPages.MultiplayerPage;
 
+using MChub.Fluent.Controls;
 namespace MChub.Views.Components;
 
 public partial class TitleBarComponent : Grid

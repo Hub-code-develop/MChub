@@ -1,11 +1,11 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.DownloadPages.JavaDownloadPage"
     x:DataType="downloadPages:JavaDownloadPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:downloadPages="clr-namespace:MChub.Views.Pages.DownloadPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -51,7 +51,7 @@
                 Text="{Binding ErrorText}"
                 TextWrapping="Wrap" />
         </StackPanel>
-        <controls:ScrollView Classes="Flat">
+        <ui:FluentScrollView Classes="Flat">
             <ItemsRepeater ItemsSource="{Binding Distributions}">
                 <ItemsRepeater.Layout>
                     <UniformGridLayout
@@ -92,6 +92,6 @@
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
     </DockPanel>
 </UserControl>

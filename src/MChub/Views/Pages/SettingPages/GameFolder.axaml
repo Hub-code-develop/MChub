@@ -1,5 +1,5 @@
 <UserControl
-    Name="Root"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     Name="Root"
     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:settingPages="clr-namespace:MChub.Views.Pages.SettingPages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <StackPanel Spacing="15">
         <StackPanel Spacing="5">
@@ -119,25 +119,25 @@
                                             <TextBox Text="{Binding FolderName, Mode=TwoWay}" />
                                         </StackPanel>
                                         <Panel Margin="10,0">
-                                            <tio:Descriptions HorizontalAlignment="Left" LabelPosition="Top">
-                                                <tio:DescriptionsItem Label="{Translate {x:Static loc:SettingsLanguageManager+Keys.gamefolder_instanceCount}}">
+                                            <ui:FluentDescriptions HorizontalAlignment="Left" LabelPosition="Top">
+                                                <ui:FluentDescriptionsItem Label="{Translate {x:Static loc:SettingsLanguageManager+Keys.gamefolder_instanceCount}}">
                                                     <TextBlock>
                                                         <Run FontSize="32" Text="{Binding InstanceCount}" />
                                                         <Run Text="{Translate {x:Static loc:SettingsLanguageManager+Keys.gamefolder_countSuffix}}" />
                                                     </TextBlock>
-                                                </tio:DescriptionsItem>
-                                            </tio:Descriptions>
-                                            <tio:Descriptions
+                                                </ui:FluentDescriptionsItem>
+                                            </ui:FluentDescriptions>
+                                            <ui:FluentDescriptions
                                                 HorizontalAlignment="Right"
                                                 LabelPosition="Top"
                                                 Margin="0,0,-60,0">
-                                                <tio:DescriptionsItem Label="{Translate {x:Static loc:SettingsLanguageManager+Keys.gamefolder_folderSize}}">
+                                                <ui:FluentDescriptionsItem Label="{Translate {x:Static loc:SettingsLanguageManager+Keys.gamefolder_folderSize}}">
                                                     <TextBlock>
                                                         <Run FontSize="32" Text="{Binding FolderSize}" />
                                                         <Run Text="{Binding SizeUnit}" />
                                                     </TextBlock>
-                                                </tio:DescriptionsItem>
-                                            </tio:Descriptions>
+                                                </ui:FluentDescriptionsItem>
+                                            </ui:FluentDescriptions>
                                         </Panel>
                                     </StackPanel>
                                 </StackPanel>

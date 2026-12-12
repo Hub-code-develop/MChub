@@ -1,5 +1,5 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.DebugPage"
@@ -8,7 +8,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MChub.Views.Pages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <WrapPanel ItemSpacing="20" Margin="10,5,10,10">
         <StackPanel>
@@ -41,31 +41,26 @@
                 Content="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_VersionInfo}}"
                 Foreground="{DynamicResource InnerForegroundColor}"
                 HorizontalAlignment="Left" />
-            <tio:Form HorizontalAlignment="Stretch" LabelPosition="Top">
-                <tio:Form.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Spacing="-4" />
-                    </ItemsPanelTemplate>
-                </tio:Form.ItemsPanel>
-                <tio:FormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildType}}">
+            <ui:FluentForm HorizontalAlignment="Stretch" LabelPosition="Top" Spacing="-4">
+                <ui:FluentFormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildType}}">
                     <TextBox Text="{Binding Data.Version.Type}" />
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildTime}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildTime}}">
                     <TextBox Text="{Binding Data.Version.BuildTime}" />
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildVersion}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildVersion}}">
                     <TextBox Text="{Binding Data.Version.Version}" />
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildAction}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildAction}}">
                     <TextBox Text="{Binding Data.Version.Action}" />
-                </tio:FormItem>
-                <tio:FormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildCommit}}">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="{Translate {x:Static loc:PagesLanguageManager+Keys.debugpage_BuildCommit}}">
                     <TextBox Text="{Binding Data.Version.Commit}" />
-                </tio:FormItem>
-                <tio:FormItem Label="OverrideUpdateChannel">
+                </ui:FluentFormItem>
+                <ui:FluentFormItem Label="OverrideUpdateChannel">
                     <TextBox Text="{Binding Data.UiProperty.OverrideUpdateChannel}" />
-                </tio:FormItem>
-            </tio:Form>
+                </ui:FluentFormItem>
+            </ui:FluentForm>
         </StackPanel>
     </WrapPanel>
 </UserControl>

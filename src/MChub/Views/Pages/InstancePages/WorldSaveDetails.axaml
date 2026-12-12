@@ -1,10 +1,10 @@
 <UserControl
-    x:Class="MChub.Views.Pages.InstancePages.WorldSaveDetails"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     x:Class="MChub.Views.Pages.InstancePages.WorldSaveDetails"
     x:DataType="local:WorldSaveDetailsViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <DockPanel Height="540" Width="840">
         <DockPanel
@@ -34,26 +34,25 @@
                     Width="20" />
             </Button>
         </DockPanel>
-        <controls:ScrollView
+        <ui:FluentScrollView
             Classes="Flat"
             DockPanel.Dock="Left"
             Margin="7,0,0,10"
             Width="128">
-            <tio:NavMenu
+            <ui:FluentNavMenu
                 Margin="0,0,10,0"
-                SelectionChanged="NavMenu_OnSelectionChanged"
-                Theme="{StaticResource FlatScrollBarTheme}">
-                <tio:NavMenuItem
+                SelectionChanged="NavMenu_OnSelectionChanged">
+                <ui:FluentNavMenuItem
                     Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_overview}}"
                     IsSelected="True"
                     Tag="{x:Static local:WorldSaveDetailsPage.Overview}" />
-                <tio:NavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_gameRules}}" Tag="{x:Static local:WorldSaveDetailsPage.GameRules}" />
-                <tio:NavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_weather}}" Tag="{x:Static local:WorldSaveDetailsPage.Weather}" />
-                <tio:NavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_clocks}}" Tag="{x:Static local:WorldSaveDetailsPage.Clocks}" />
-                <tio:NavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_players}}" Tag="{x:Static local:WorldSaveDetailsPage.Players}" />
-                <tio:NavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_scoreboard}}" Tag="{x:Static local:WorldSaveDetailsPage.Scoreboard}" />
-            </tio:NavMenu>
-        </controls:ScrollView>
+                <ui:FluentNavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_gameRules}}" Tag="{x:Static local:WorldSaveDetailsPage.GameRules}" />
+                <ui:FluentNavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_weather}}" Tag="{x:Static local:WorldSaveDetailsPage.Weather}" />
+                <ui:FluentNavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_clocks}}" Tag="{x:Static local:WorldSaveDetailsPage.Clocks}" />
+                <ui:FluentNavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_players}}" Tag="{x:Static local:WorldSaveDetailsPage.Players}" />
+                <ui:FluentNavMenuItem Header="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsavedetails_scoreboard}}" Tag="{x:Static local:WorldSaveDetailsPage.Scoreboard}" />
+            </ui:FluentNavMenu>
+        </ui:FluentScrollView>
         <Rectangle
             DockPanel.Dock="Left"
             Fill="{DynamicResource TranslucentBorderBrush}"

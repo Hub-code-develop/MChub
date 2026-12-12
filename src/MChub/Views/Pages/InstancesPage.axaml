@@ -1,12 +1,12 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.InstancesPage"
     x:DataType="pages:InstancesPageViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:classes="clr-namespace:MChub.Core.Minecraft.Classes;assembly=MChub.Core"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MChub.Views.Pages"
@@ -19,7 +19,7 @@
             Margin="0,0,12,10"
             ShowFolderFilter="True"
             ShowOpenInstancesTitle="False" />
-        <controls:ScrollView
+        <ui:FluentScrollView
             Background="Transparent"
             Classes="Flat"
             DockPanel.Dock="Bottom"
@@ -46,6 +46,6 @@
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
     </DockPanel>
 </UserControl>

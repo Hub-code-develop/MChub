@@ -1,11 +1,11 @@
 <UserControl
-    d:DesignHeight="272"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="272"
     d:DesignWidth="272"
     mc:Ignorable="d"
     x:Class="MChub.Views.Widgets.GameListWidget"
     x:CompileBindings="False"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -30,7 +30,7 @@
         </DockPanel>
 
         <Grid Grid.Row="1">
-            <controls:ScrollView
+            <ui:FluentScrollView
                 Classes="Flat"
                 HorizontalScrollBarVisibility="Disabled"
                 VerticalScrollBarVisibility="Hidden">
@@ -106,7 +106,7 @@
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
-            </controls:ScrollView>
+            </ui:FluentScrollView>
             <TextBlock
                 HorizontalAlignment="Center"
                 MaxWidth="260"

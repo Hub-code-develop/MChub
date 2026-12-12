@@ -1,42 +1,42 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.ToolsPage"
     x:DataType="pages:ToolsPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MChub.Views.Pages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:toolsPages="clr-namespace:MChub.Views.Pages.ToolsPages"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <DockPanel>
-        <controls:ScrollView
+        <ui:FluentScrollView
             Classes="Flat"
             DockPanel.Dock="Left"
             HorizontalAlignment="Left"
             Margin="7,0,10,10"
             Width="150">
-            <tio:NavMenu Margin="0,0,10,0" Theme="{StaticResource FlatScrollBarTheme}">
-                <tio:NavMenuItem
+            <ui:FluentNavMenu Margin="0,0,10,0">
+                <ui:FluentNavMenuItem
                     Command="{Binding NavigateTypeCommand}"
                     CommandParameter="{x:Type toolsPages:BedrockToolsPage}"
                     Header="{Translate {x:Static loc:PagesLanguageManager+Keys.toolspage_BedrockEdition}}"
                     IsSelected="True"
                     IsVisible="{Binding IsWindows}">
-                    <tio:NavMenuItem.Icon>
+                    <ui:FluentNavMenuItem.Icon>
                         <TextBlock
                             FontFamily="{StaticResource IconFont}"
                             FontSize="16"
                             Margin="-1,-1,0,-1"
                             Padding="1,0"
                             Text="&#xe670;" />
-                    </tio:NavMenuItem.Icon>
-                </tio:NavMenuItem>
-            </tio:NavMenu>
-        </controls:ScrollView>
+                    </ui:FluentNavMenuItem.Icon>
+                </ui:FluentNavMenuItem>
+            </ui:FluentNavMenu>
+        </ui:FluentScrollView>
 
         <Grid RowDefinitions="Auto,*">
             <StackPanel

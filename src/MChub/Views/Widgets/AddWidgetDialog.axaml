@@ -1,5 +1,5 @@
-﻿<UserControl
-    Height="560"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     Height="560"
     MinHeight="420"
     MinWidth="640"
     Width="820"
@@ -9,12 +9,12 @@
     x:Class="MChub.Views.Widgets.AddWidgetDialog"
     x:DataType="widgets:AddWidgetDialogViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:module="clr-namespace:MChub.Module"
     xmlns:modulecore1="clr-namespace:MChub.Core.Module.Widgets;assembly=MChub.Core"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:widgets="clr-namespace:MChub.Views.Widgets"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <Grid
@@ -57,26 +57,26 @@
             </TextBox>
         </DockPanel>
         <DockPanel Grid.Row="1">
-            <controls:ScrollView
+            <ui:FluentScrollView
                 Classes="Flat"
                 DockPanel.Dock="Left"
                 Width="120">
-                <tio:NavMenu Margin="0,0,10,0" x:Name="CategoryNav">
-                    <tio:NavMenuItem
+                <ui:FluentNavMenu Margin="0,0,10,0" x:Name="CategoryNav">
+                    <ui:FluentNavMenuItem
                         Command="{Binding SelectCategoryCommand}"
                         CommandParameter="{x:Static modulecore1:WidgetCategory.Game}"
                         Header="{Translate {x:Static loc:WidgetsLanguageManager+Keys.addwidgetdialog_categoryGame}}"
                         IsSelected="True" />
-                    <tio:NavMenuItem
+                    <ui:FluentNavMenuItem
                         Command="{Binding SelectCategoryCommand}"
                         CommandParameter="{x:Static modulecore1:WidgetCategory.Resource}"
                         Header="{Translate {x:Static loc:WidgetsLanguageManager+Keys.addwidgetdialog_categoryResource}}" />
-                    <tio:NavMenuItem
+                    <ui:FluentNavMenuItem
                         Command="{Binding SelectCategoryCommand}"
                         CommandParameter="{x:Static modulecore1:WidgetCategory.Utility}"
                         Header="{Translate {x:Static loc:WidgetsLanguageManager+Keys.addwidgetdialog_categoryUtility}}" />
-                </tio:NavMenu>
-            </controls:ScrollView>
+                </ui:FluentNavMenu>
+            </ui:FluentScrollView>
             <Rectangle
                 DockPanel.Dock="Left"
                 Fill="{DynamicResource PopupBorderBrush}"

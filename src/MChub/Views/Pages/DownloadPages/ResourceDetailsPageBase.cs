@@ -5,6 +5,7 @@ using Tio.Avalonia.Standard.Tab.Entries;
 using Tio.Avalonia.Standard.Tab.Interface;
 using TioUi.Controls;
 
+using MChub.Fluent.Controls;
 namespace MChub.Views.Pages.DownloadPages;
 
 public abstract class ResourceDetailsPageBase : UserControl, ITioTabPage
@@ -33,7 +34,7 @@ public abstract class ResourceDetailsPageBase : UserControl, ITioTabPage
     private void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (_targetVersionGroup is null) return;
-        var expander = this.GetVisualDescendants().OfType<TioExpander>()
+        var expander = this.GetVisualDescendants().OfType<FluentExpander>()
             .FirstOrDefault(control => ReferenceEquals(control.DataContext, _targetVersionGroup));
         if (expander is null) return;
         CancelScroll();

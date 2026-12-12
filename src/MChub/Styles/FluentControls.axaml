@@ -1,0 +1,80 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="clr-namespace:MChub.Fluent.Controls">
+    <!--
+        Fluent visual layer for the migrated control adapters.
+        Every style targets native Avalonia controls and uses Fluent's system
+        resources, so the migrated UI follows light/dark themes automatically.
+    -->
+
+    <Styles.Resources>
+    <!-- Navigation item: accent selection + leading icon, Fluent list look -->
+    <ControlTheme x:Key="FluentNavItemTheme" TargetType="ui:FluentNavMenuItem">
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Name="PART_Border"
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="Auto,*">
+                            <ContentPresenter
+                                Grid.Column="0"
+                                Margin="0,0,8,0"
+                                Content="{TemplateBinding Icon}"
+                                VerticalAlignment="Center" />
+                            <ContentPresenter
+                                Grid.Column="1"
+                                Content="{TemplateBinding Header}"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                        <ItemsPresenter
+                            ItemsPanel="{TemplateBinding ItemsPanel}"
+                            IsVisible="{TemplateBinding IsExpanded}"
+                            Margin="12,2,0,0" />
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource TabBackground}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource TabSelected}" />
+        </Style>
+    </ControlTheme>
+    </Styles.Resources>
+
+    <Style Selector="ui|FluentNavMenuItem">
+        <Setter Property="Theme" Value="{StaticResource FluentNavItemTheme}" />
+    </Style>
+
+    <!-- Form rows: label above editor, Fluent spacing -->
+    <Style Selector="ui|FluentForm">
+        <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="ui|FluentFormItem">
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+    <Style Selector="ui|FluentDescriptions">
+        <Setter Property="Spacing" Value="10" />
+    </Style>
+
+    <!-- Icon button: icon and content side by side -->
+    <Style Selector="ui|FluentIconButton">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Padding" Value="12,6" />
+    </Style>
+
+    <!-- Flat scrollbars: thin track -->
+    <Style Selector="ui|FluentScrollView.Flat /template/ ScrollBar">
+        <Setter Property="Width" Value="4" />
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+</Styles>

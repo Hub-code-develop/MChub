@@ -1,5 +1,5 @@
-﻿<UserControl
-    d:DesignHeight="600"
+<UserControl
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="600"
     d:DesignWidth="1000"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.InstancePages.ConfigFiles"
@@ -7,7 +7,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:avaloniaEdit="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
     xmlns:common="clr-namespace:Tio.Avalonia.Standard.Tab.Common;assembly=Tio.Avalonia.Standard.Tab"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:loc="using:MChub.Localization"
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
@@ -78,7 +78,7 @@
             Grid.RowSpan="2"
             ResizeBehavior="PreviousAndNext"
             ResizeDirection="Columns" />
-        <controls:ScrollView
+        <ui:FluentScrollView
             Classes="Flat"
             Grid.Column="0"
             Grid.Row="1"
@@ -109,7 +109,7 @@
                     </TreeDataTemplate>
                 </TreeView.ItemTemplate>
             </TreeView>
-        </controls:ScrollView>
+        </ui:FluentScrollView>
 
         <Grid
             Grid.Column="2"
@@ -122,7 +122,7 @@
                 BorderThickness="0,0,0,1"
                 MinHeight="30"
                 Padding="0,0,0,0">
-                <controls:ScrollView
+                <ui:FluentScrollView
                     Classes="Flat"
                     HorizontalScrollBarVisibility="Auto"
                     HorizontalScrollMode="Enabled"
@@ -177,7 +177,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                </controls:ScrollView>
+                </ui:FluentScrollView>
             </Border>
 
             <Border

@@ -1,5 +1,5 @@
 <faApp:FAAppWindow
-    Height="710"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     Height="710"
     Icon="/Assets/MChub.ico"
     MinHeight="620"
     MinWidth="1020"
@@ -145,17 +145,17 @@
                     </Style>
                 </ScrollViewer.Styles>
                 <DockPanel>
-                    <tio:SelectionList
+                    <ui:FluentSelectionList
                         Indicator="{x:Null}"
                         ItemsSource="{Binding Tabs}"
                         Name="TabSelectionList"
                         SelectedItem="{Binding SelectedTab}">
-                        <tio:SelectionList.ItemsPanel>
+                        <ui:FluentSelectionList.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" />
                             </ItemsPanelTemplate>
-                        </tio:SelectionList.ItemsPanel>
-                        <tio:SelectionList.ItemTemplate>
+                        </ui:FluentSelectionList.ItemsPanel>
+                        <ui:FluentSelectionList.ItemTemplate>
                             <DataTemplate DataType="entries:TabEntry">
                                 <Border
                                     BorderThickness="0"
@@ -250,8 +250,8 @@
                                     </Panel>
                                 </Border>
                             </DataTemplate>
-                        </tio:SelectionList.ItemTemplate>
-                    </tio:SelectionList>
+                        </ui:FluentSelectionList.ItemTemplate>
+                    </ui:FluentSelectionList>
                     <Button
                         Classes="tab-add-btn"
                         Click="Button_OnClick"

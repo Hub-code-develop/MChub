@@ -1,12 +1,12 @@
 <UserControl
-    d:DesignHeight="402"
+xmlns:ui="clr-namespace:MChub.Fluent.Controls"     d:DesignHeight="402"
     d:DesignWidth="816"
     mc:Ignorable="d"
     x:Class="MChub.Views.Widgets.InstanceListWidget"
     x:CompileBindings="False"
     xmlns="https://github.com/avaloniaui"
     xmlns:classes="clr-namespace:MChub.Core.Minecraft.Classes;assembly=MChub.Core"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:widgets="clr-namespace:MChub.Views.Widgets"
@@ -18,7 +18,7 @@
             ShowOpenInstancesTitle="False"
             ShowTitleIcon="True" />
         <Grid>
-            <controls:ScrollView Classes="Flat" HorizontalScrollBarVisibility="Disabled">
+            <ui:FluentScrollView Classes="Flat" HorizontalScrollBarVisibility="Disabled">
                 <ItemsRepeater ItemsSource="{Binding FilteredMinecraftInstances}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout
@@ -45,7 +45,7 @@
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
-            </controls:ScrollView>
+            </ui:FluentScrollView>
             <TextBlock
                 Foreground="{DynamicResource InnerForegroundColor}"
                 HorizontalAlignment="Center"
