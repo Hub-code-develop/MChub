@@ -160,8 +160,18 @@ public static class LogBundleBuilder
         {
             await using var source = new MemoryStream(bytes);
             await using var gzip = new GZipStream(source, CompressionMode.Decompress);
-            await using var buffer = new MemoryStream();
-            await gzip.CopyToAsync(buffer).ConfigureAwait(false);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await gzip.ReadAsync(chunk).ConfigureAwait(false)) > 0)
+            {
+                // 解压炸弹防护：解压后超过单文件上限就判为无效文件，由调用方跳过
+                if (buffer.Length + read > MaxSingleFileBytes)
+                    throw new InvalidDataException($"Decompressed log exceeds {MaxSingleFileBytes} bytes: {path}");
+
+                buffer.Write(chunk, 0, read);
+            }
+
             bytes = buffer.ToArray();
         }
 
