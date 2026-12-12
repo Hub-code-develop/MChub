@@ -28,6 +28,7 @@ env:
   XODUS_REPO: https://github.com/xodus-gaming/xodus.git
   XODUS_REF: main
   MOLTENVK_VERSION: 1.4.2
+  DXMT_VERSION: 0.81
   DXVK_VERSION: 3.1.1
   VKD3D_PROTON_VERSION: 3.0.1
 

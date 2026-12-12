@@ -6,8 +6,8 @@ namespace MChub.Bedrock.MacOS;
 public static class WineEnvironment
 {
     /// <summary>
-    /// 用原生 DXVK / vkd3d-proton 覆盖 Wine 自带的 d3d11/dxgi/d3d12 实现;
-    /// xgameruntime 也走原生,以便加载 WineGDK 的 XUser 实现。
+    /// 用 native 的 DXMT 覆盖 Wine 自带的 d3d11/d3d10/dxgi(D3D11 -> Metal);
+    /// d3d12 仍走 vkd3d-proton,xgameruntime 走 WineGDK 的 XUser 实现。
     /// </summary>
     private const string DllOverrides =
         "d3d11,d3d10core,dxgi=n;d3d12,d3d12core=n;xgameruntime=n,b";
@@ -22,12 +22,14 @@ public static class WineEnvironment
             ["WINEPREFIX"] = Path.GetFullPath(prefixPath),
             ["WINELOADER"] = runtime.WineBinary,
             ["WINESERVER"] = runtime.WineServerBinary,
-            // DXVK / vkd3d-proton 的 DLL 不在 Wine 自己的模块目录里;把它们的目录一并
-            // 列进 WINEDLLPATH,Wine 才能在 native 覆盖生效时找到这些模块。
+            // 注意:Wine 找 native DLL 时走的是标准 Windows 搜索顺序(实例目录、
+            // system32…),WINEDLLPATH 只影响 Wine 自己的 builtin 模块查找。DXMT
+            // 的 PE 模块因此由 BedrockLaunch 复制到实例目录与前缀 system32,
+            // 这里保留这些目录只是为了让 winebuild 的 builtin 解析不受影响。
             ["WINEDLLPATH"] = string.Join(Path.PathSeparator, new[]
             {
                 runtime.WineWindowsLibraryDirectory,
-                runtime.DxvkDirectory,
+                runtime.DxmtDirectory,
                 runtime.Vkd3dProtonDirectory,
             }),
             ["WINEDLLOVERRIDES"] = DllOverrides,
