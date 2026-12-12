@@ -54,7 +54,7 @@ public static class LogSharingService
                 .ConfigureAwait(false);
             return FormatInsights(insights);
         }
-        catch (Exception ex) when (IsTransient(ex))
+        catch (Exception ex) when (!ct.IsCancellationRequested && IsTransient(ex))
         {
             // 服务端分析不可用时，如果用户配了自己的 AI，就退回去用它
             if (HasCustomAiServer())
@@ -81,7 +81,7 @@ public static class LogSharingService
                 Deduplicated = entry.Deduplicated
             };
         }
-        catch (Exception ex) when (IsTransient(ex))
+        catch (Exception ex) when (!ct.IsCancellationRequested && IsTransient(ex))
         {
             return new LogShareResult("LogShare.CN", null, ex.Message);
         }
@@ -109,7 +109,7 @@ public static class LogSharingService
                 return new LogShareResult("mclo.gs", null, CommonLanguageManager.Instance.logSharing_noShareLink.CurrentValue());
             return new LogShareResult("mclo.gs", url, null);
         }
-        catch (Exception ex) when (IsTransient(ex))
+        catch (Exception ex) when (!ct.IsCancellationRequested && IsTransient(ex))
         {
             return new LogShareResult("mclo.gs", null, ex.Message);
         }
