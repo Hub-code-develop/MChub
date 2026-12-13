@@ -37,8 +37,15 @@ if [ "${SKIP_DEPS:-0}" != "1" ]; then
   # soname,并不真的链接它),所以 loader 由 build-vulkan-loader.sh 自建,构建前通过
   # VULKAN_LOADER_DIR 提供,再随运行时分发。
   # freetype/fontconfig 供字体渲染(运行期 dylib 由 assemble-runtime.sh 收进 render/lib)。
+  # 注意:macOS Intel 属于 Homebrew Tier 3,bottle 装完后 `brew link` 偶发失败
+  # (含 8500+ 个文件、1.4GB,在 CI 上会超时)。这里的编译器和库都通过
+  # $BREW/opt/<formula> 的固定路径引用,链接失败并不影响后续构建,因此
+  # 装不上链接时退化为强制链接,仍然失败也继续往下走。
   brew install --quiet mingw-w64 autoconf automake libtool bison pkg-config \
-    freetype fontconfig gnutls gettext zstd
+    freetype fontconfig gnutls gettext zstd ||
+    brew link --overwrite --force mingw-w64 autoconf automake libtool bison pkg-config \
+      freetype fontconfig gnutls gettext zstd ||
+    true
 fi
 
 MINGW="$BREW/opt/mingw-w64"
