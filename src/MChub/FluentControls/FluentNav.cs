@@ -22,16 +22,16 @@ public class FluentNavMenu : TreeView
 /// </summary>
 public class FluentNavMenuItem : TreeViewItem
 {
-    private static readonly StyledProperty<object?> IconProperty =
+    public static readonly StyledProperty<object?> IconProperty =
         AvaloniaProperty.Register<FluentNavMenuItem, object?>(nameof(Icon));
 
-    private static readonly StyledProperty<object?> TagProperty =
+    public static readonly StyledProperty<object?> TagProperty =
         AvaloniaProperty.Register<FluentNavMenuItem, object?>(nameof(Tag));
 
-    private static readonly StyledProperty<System.Windows.Input.ICommand?> CommandProperty =
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> CommandProperty =
         AvaloniaProperty.Register<FluentNavMenuItem, System.Windows.Input.ICommand?>(nameof(Command));
 
-    private static readonly StyledProperty<object?> CommandParameterProperty =
+    public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<FluentNavMenuItem, object?>(nameof(CommandParameter));
 
     /// <summary>Mirrors TioUi's collapse flag; inverse of <see cref="TreeViewItem.IsExpanded"/>.</summary>
