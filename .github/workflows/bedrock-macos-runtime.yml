@@ -207,7 +207,10 @@ jobs:
           # 原来 Detach() 之后才打印 state->queue,而此时智能指针已置空,只要开启
           # gdkc 日志通道就会在 xgameruntime+0x5490 空指针崩溃(读 0x78),使任何
           # gdkc 调试都变成假崩溃。旧缓存含该缺陷,必须重编。
-          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v6
+          # v7:产物改为保留 include/ 与 lib/wine/x86_64-windows/*.a。build-dxmt.sh
+          # 把这棵树作为 DXMT 的 wine_install_path,需要 Wine 头文件与
+          # libwinecrt0.a/libntdll.a/libdbghelp.a 才能就地交叉编译 winemetal。
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v7
 
       - name: 构建 Wine(WineGDK,x86_64)
         if: steps.wine-cache.outputs.cache-hit != 'true'
@@ -238,6 +241,26 @@ jobs:
         with:
           name: mcbe-macos-render-stack
           path: artifacts/runtime/render
+
+      # 上游预编译的 DXMT 是对 Wine 8.16 编译的,它的 winemetal.so 与本运行时的
+      # Wine 11.14(WineGDK)unixlib 协议不匹配,LoadLibrary("d3d11.dll") 会返回
+      # STATUS_DLL_NOT_FOUND,基岩版因此退回 OpenGL 并 abort。这里用上面刚构建
+      # 出的 Wine 树作为 wine_install_path 重新编译 DXMT,覆盖渲染栈里的预编译件。
+      - name: 缓存 DXMT 构建结果
+        id: dxmt-cache
+        uses: actions/cache@v4
+        with:
+          path: artifacts/runtime/render/dxmt
+          key: dxmt-${{ env.DXMT_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/mcbe-macos/build-dxmt.sh', 'scripts/mcbe-macos/build-wine.sh') }}
+
+      - name: 构建 DXMT(匹配本运行时 Wine ABI)
+        if: steps.dxmt-cache.outputs.cache-hit != 'true'
+        run: |
+          brew install --quiet llvm@15 meson ninja
+          bash scripts/mcbe-macos/build-dxmt.sh
+        env:
+          WINE_INSTALL: artifacts/runtime/wine
+          OUT: artifacts/runtime/render/dxmt
 
       - name: 下载 WinAppSDK Bootstrapper 桩
         uses: actions/download-artifact@v7
