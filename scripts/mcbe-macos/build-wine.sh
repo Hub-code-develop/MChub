@@ -324,8 +324,11 @@ mkdir -p "$OUT"
 cp -a "$STAGE/usr/local/." "$OUT/"
 
 # 去掉不需要的内容:开发头文件、静态库、man、桌面集成文件。
-rm -rf "$OUT/include" "$OUT/share/man" "$OUT/share/applications" "$OUT/share/icons"
-find "$OUT" -name '*.a' -delete
+# include/ 与 lib/wine/x86_64-windows/*.a 必须保留:build-dxmt.sh 用这棵安装树作为
+# DXMT 的 wine_install_path,需要 Wine 头文件、libwinecrt0.a / libntdll.a /
+# libdbghelp.a,以及 bin/winebuild 来生成 builtin 模块。
+rm -rf "$OUT/share/man" "$OUT/share/applications" "$OUT/share/icons"
+find "$OUT/lib/wine/x86_64-unix" -name '*.a' -delete
 find "$OUT" -name '*.la' -delete
 find "$OUT" -name '*.def' -delete
 
