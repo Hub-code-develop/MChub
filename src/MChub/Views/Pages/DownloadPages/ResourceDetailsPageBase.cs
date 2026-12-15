@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -33,7 +34,7 @@ public abstract class ResourceDetailsPageBase : UserControl, ITioTabPage
     private void OnLayoutUpdated(object? sender, EventArgs e)
     {
         if (_targetVersionGroup is null) return;
-        var expander = this.GetVisualDescendants().OfType<TioExpander>()
+        var expander = this.GetVisualDescendants().OfType<FAExpander>()
             .FirstOrDefault(control => ReferenceEquals(control.DataContext, _targetVersionGroup));
         if (expander is null) return;
         CancelScroll();

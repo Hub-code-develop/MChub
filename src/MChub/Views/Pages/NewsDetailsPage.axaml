@@ -1,11 +1,11 @@
 <UserControl
-    d:DesignHeight="600"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="600"
     d:DesignWidth="900"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.NewsDetailsPage"
     x:DataType="viewModels:NewsDetailsPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:viewModels="clr-namespace:MChub.ViewModels"
@@ -97,7 +97,7 @@
 
 
         <Grid Margin="0,10,0,0">
-            <controls:ScrollView>
+            <fa:FAScrollView>
                 <ItemsControl ItemsSource="{Binding BodyControls}" Margin="16,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -105,7 +105,7 @@
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
-            </controls:ScrollView>
+            </fa:FAScrollView>
 
 
             <Border

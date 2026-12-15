@@ -1,12 +1,12 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.NewsPage"
     x:DataType="viewModels:NewsPageViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:classes="clr-namespace:MChub.Core.Minecraft.Classes;assembly=MChub.Core"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:converters="clr-namespace:MChub.Module.Converter;assembly=MChub"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -70,7 +70,7 @@
             </StackPanel>
         </Grid>
 
-        <controls:ScrollView Name="ScrollView" VerticalScrollMode="Disabled">
+        <fa:FAScrollView Name="ScrollView" VerticalScrollMode="Disabled">
             <ItemsRepeater
                 ItemsSource="{Binding FilteredNews}"
                 Margin="0,0,1,0"
@@ -172,6 +172,6 @@
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-        </controls:ScrollView>
+        </fa:FAScrollView>
     </DockPanel>
 </UserControl>

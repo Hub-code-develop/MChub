@@ -145,17 +145,17 @@
                     </Style>
                 </ScrollViewer.Styles>
                 <DockPanel>
-                    <tio:SelectionList
+                    <fa:FASelectionList
                         Indicator="{x:Null}"
                         ItemsSource="{Binding Tabs}"
                         Name="TabSelectionList"
                         SelectedItem="{Binding SelectedTab}">
-                        <tio:SelectionList.ItemsPanel>
+                        <fa:FASelectionList.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <StackPanel Orientation="Horizontal" />
                             </ItemsPanelTemplate>
-                        </tio:SelectionList.ItemsPanel>
-                        <tio:SelectionList.ItemTemplate>
+                        </fa:FASelectionList.ItemsPanel>
+                        <fa:FASelectionList.ItemTemplate>
                             <DataTemplate DataType="entries:TabEntry">
                                 <Border
                                     BorderThickness="0"
@@ -250,8 +250,8 @@
                                     </Panel>
                                 </Border>
                             </DataTemplate>
-                        </tio:SelectionList.ItemTemplate>
-                    </tio:SelectionList>
+                        </fa:FASelectionList.ItemTemplate>
+                    </fa:FASelectionList>
                     <Button
                         Classes="tab-add-btn"
                         Click="Button_OnClick"

@@ -1,11 +1,11 @@
 <UserControl
-    d:DesignHeight="420"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="420"
     d:DesignWidth="480"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.DownloadPages.LoaderVersionDialog"
     x:DataType="downloadPages:LoaderVersionDialogViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:downloadPages="clr-namespace:MChub.Views.Pages.DownloadPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -15,7 +15,7 @@
         RowDefinitions="Auto,*,Auto"
         Width="480">
         <TextBlock Text="{Translate {x:Static loc:DownloadsLanguageManager+Keys.loaderversiondialog_title}}" />
-        <controls:ScrollView
+        <fa:FAScrollView
             Grid.Row="1"
             Margin="0,12,0,0"
             MaxHeight="335">
@@ -26,7 +26,7 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </controls:ScrollView>
+        </fa:FAScrollView>
         <StackPanel
             Grid.Row="2"
             HorizontalAlignment="Right"

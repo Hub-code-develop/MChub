@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -47,10 +48,10 @@ public partial class SettingPage : UserControl, ITioTabPage
 
     private void WireCollapsePersistence(string itemName, Action<bool> setter)
     {
-        if (this.FindControl<NavMenuItem>(itemName) is not { } item) return;
+        if (this.FindControl<FANavMenuItem>(itemName) is not { } item) return;
         item.PropertyChanged += (_, e) =>
         {
-            if (e.Property == NavMenuItem.IsVerticalCollapsedProperty)
+            if (e.Property == FANavMenuItem.IsVerticalCollapsedProperty)
                 setter(item.IsVerticalCollapsed);
         };
     }
@@ -79,11 +80,11 @@ public partial class SettingPage : UserControl, ITioTabPage
 
     private void SelectNavMenuItem(Type pageType)
     {
-        var navMenu = this.FindControl<NavMenu>("NavMenu");
+        var navMenu = this.FindControl<FANavMenu>("NavMenu");
         if (navMenu == null) return;
 
-        foreach (var topItem in navMenu.Items.OfType<NavMenuItem>())
-        foreach (var childItem in topItem.Items.OfType<NavMenuItem>())
+        foreach (var topItem in navMenu.Items.OfType<FANavMenuItem>())
+        foreach (var childItem in topItem.Items.OfType<FANavMenuItem>())
             if (childItem.CommandParameter is Type paramType && paramType == pageType)
             {
                 navMenu.SelectedItem = childItem;
@@ -94,10 +95,10 @@ public partial class SettingPage : UserControl, ITioTabPage
 
     private void NavMenu_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (sender is NavMenu { SelectedItem: NavMenuItem item }) UpdateHeader(item);
+        if (sender is FANavMenu { SelectedItem: FANavMenuItem item }) UpdateHeader(item);
     }
 
-    private void UpdateHeader(NavMenuItem item)
+    private void UpdateHeader(FANavMenuItem item)
     {
         if (DataContext is not SettingPageViewModel viewModel) return;
 

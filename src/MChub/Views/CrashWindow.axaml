@@ -1,5 +1,5 @@
 <faApp:FAAppWindow
-    Height="535"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     Height="535"
     Title="{Translate {x:Static loc:AppLanguageManager+Keys.crashwindow_windowTitle}}"
     Topmost="True"
     Width="880"
@@ -10,7 +10,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:faApp="using:FluentAvalonia.UI.Windowing"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <faApp:FAAppWindow.Resources>
         <SolidColorBrush Color="Transparent" x:Key="TitleBarBackgroundColor" />
@@ -31,48 +31,48 @@
             Spacing="10">
             <Separator />
             <Panel>
-                <tio:IconButton
+                <fa:FAIconButton
                     Classes="Float"
                     Click="Button_OnClick"
                     Content="{Translate {x:Static loc:AppLanguageManager+Keys.crashwindow_copyToClipboard}}"
                     HorizontalAlignment="Left">
-                    <tio:IconButton.Icon>
+                    <fa:FAIconButton.Icon>
                         <TextBlock FontFamily="{StaticResource IconFont}" FontWeight="Thin" Text="&#xe649;" FontSize="16" Margin="0,-1,0,0" />
-                    </tio:IconButton.Icon>
-                </tio:IconButton>
+                    </fa:FAIconButton.Icon>
+                </fa:FAIconButton>
                 <StackPanel
                     HorizontalAlignment="Right"
                     Orientation="Horizontal"
                     Spacing="10">
-                    <tio:IconButton
+                    <fa:FAIconButton
                         Classes="Float"
                         Click="Continue_OnClick"
                         Content="{Translate {x:Static loc:AppLanguageManager+Keys.crashwindow_continueRunning}}"
                         Name="Continue">
-                        <tio:IconButton.Icon>
+                        <fa:FAIconButton.Icon>
                             <TextBlock FontFamily="{StaticResource IconFont}" FontWeight="Thin" Text="&#xe609;" FontSize="13" />
-                        </tio:IconButton.Icon>
-                    </tio:IconButton>
-                    <tio:IconButton
+                        </fa:FAIconButton.Icon>
+                    </fa:FAIconButton>
+                    <fa:FAIconButton
                         Classes="Float"
                         Click="Exit_OnClick"
                         Content="{Translate {x:Static loc:AppLanguageManager+Keys.crashwindow_exit}}"
                         Name="Exit">
-                        <tio:IconButton.Icon>
+                        <fa:FAIconButton.Icon>
                             <TextBlock FontFamily="{StaticResource IconFont}" FontWeight="Thin" Text="&#xe64b;" FontSize="15" Margin="0,0,-2,0" />
-                        </tio:IconButton.Icon>
-                    </tio:IconButton>
-                    <tio:IconButton
+                        </fa:FAIconButton.Icon>
+                    </fa:FAIconButton>
+                    <fa:FAIconButton
                         Background="{DynamicResource SystemAccentColor}"
                         Classes="Float"
                         Click="Restart_OnClick"
                         Content="{Translate {x:Static loc:AppLanguageManager+Keys.crashwindow_reopen}}"
                         Foreground="White"
                         Name="Restart">
-                        <tio:IconButton.Icon>
+                        <fa:FAIconButton.Icon>
                             <TextBlock FontFamily="{StaticResource IconFont}" FontWeight="Thin" Text="&#xe63c;" FontSize="14" Foreground="White" Margin="0,0,-2,0" />
-                        </tio:IconButton.Icon>
-                    </tio:IconButton>
+                        </fa:FAIconButton.Icon>
+                    </fa:FAIconButton>
                 </StackPanel>
             </Panel>
         </StackPanel>

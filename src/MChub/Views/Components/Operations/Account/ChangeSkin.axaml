@@ -1,5 +1,5 @@
 <UserControl
-    d:DesignHeight="600"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="600"
     d:DesignWidth="550"
     mc:Ignorable="d"
     x:Class="MChub.Views.Components.Operations.Account.ChangeSkin"
@@ -9,7 +9,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:lsv="clr-namespace:LiteSkinViewer3D.Avalonia.Controls;assembly=LiteSkinViewer.3D"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <Grid
         Margin="24"
@@ -30,7 +30,7 @@
                 FontSize="12"
                 Foreground="{DynamicResource SukiMuteText}"
                 Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.changeskin_selectSkinFileLabel}}" />
-            <tio:PathPicker
+            <fa:FAPathPicker
                 FileFilter="{Translate {x:Static loc:ComponentsLanguageManager+Keys.changeskin_fileFilter}}"
                 SelectedPathsText="{Binding SkinPath}"
                 Title="{Translate {x:Static loc:ComponentsLanguageManager+Keys.changeskin_pathPickerTitle}}"

@@ -1,12 +1,12 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.DownloadPages.BedrockInstallation"
     x:DataType="downloadPages:BedrockInstallationViewModel"
     xmlns="https://github.com/avaloniaui"
     xmlns:bedrock="clr-namespace:MChub.Bedrock.Standard.Interface;assembly=MChub.Bedrock.Standard"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:downloadPages="clr-namespace:MChub.Views.Pages.DownloadPages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -64,7 +64,7 @@
             </StackPanel>
         </DockPanel>
 
-        <controls:ScrollView>
+        <fa:FAScrollView>
             <Panel>
             <ItemsRepeater IsVisible="{Binding !IsLoading}" ItemsSource="{Binding Versions}">
                 <ItemsRepeater.Layout>
@@ -136,6 +136,6 @@
             </ItemsRepeater>
                 <owned:GameVersionSkeleton IsVisible="{Binding IsLoading}" />
             </Panel>
-        </controls:ScrollView>
+        </fa:FAScrollView>
     </DockPanel>
 </UserControl>

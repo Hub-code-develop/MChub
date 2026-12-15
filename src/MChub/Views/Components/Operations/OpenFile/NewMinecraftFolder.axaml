@@ -1,5 +1,5 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Components.Operations.OpenFile.NewMinecraftFolder"
@@ -19,34 +19,34 @@
             FontWeight="600"
             Grid.Row="0"
             Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_title}}" />
-        <tio:Form
+        <fa:FAForm
             Grid.Row="1"
             HorizontalAlignment="Stretch"
             LabelPosition="Top"
             Margin="0,10,0,15">
-            <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderNameLabel}}">
+            <fa:FAFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderNameLabel}}">
                 <StackPanel Spacing="4">
                     <TextBox
                         PlaceholderText="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderNamePlaceholder}}"
                         Text="{Binding FolderName}"
                         tio:FocusHelper.DialogFocusHint="True" />
                 </StackPanel>
-            </tio:FormItem>
-            <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderPathLabel}}">
+            </fa:FAFormItem>
+            <fa:FAFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderPathLabel}}">
                 <StackPanel Spacing="4">
-                    <tio:PathPicker
+                    <fa:FAPathPicker
                         Command="{Binding FolderPickedCommand}"
                         PlaceholderText="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderPathPlaceholder}}"
                         SelectedPathsText="{Binding FolderPath}"
                         Title="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderPathPickerTitle}}"
                         UsePickerType="OpenFolder">
-                        <tio:PathPicker.ButtonContent>
+                        <fa:FAPathPicker.ButtonContent>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBlock FontFamily="{StaticResource IconFont}" FontWeight="Thin" Text="&#xe615;" FontSize="16" VerticalAlignment="Center" />
                                 <TextBlock Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_browseButton}}" VerticalAlignment="Center" />
                             </StackPanel>
-                        </tio:PathPicker.ButtonContent>
-                    </tio:PathPicker>
+                        </fa:FAPathPicker.ButtonContent>
+                    </fa:FAPathPicker>
                     <TextBlock
                         FontSize="12"
                         Foreground="{DynamicResource InnerForegroundColor}"
@@ -71,8 +71,8 @@
                         Margin="1,0,0,0"
                         Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.newminecraftfolder_folderAlreadyAddedWarning}}" />
                 </StackPanel>
-            </tio:FormItem>
-        </tio:Form>
+            </fa:FAFormItem>
+        </fa:FAForm>
         <DockPanel Grid.Row="2">
             <StackPanel
                 DockPanel.Dock="Right"

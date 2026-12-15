@@ -1,11 +1,11 @@
 <UserControl
-    d:DesignHeight="480"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="480"
     d:DesignWidth="560"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.InstancePages.IconPicker"
     x:DataType="local:IconPickerViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -20,7 +20,7 @@
             FontWeight="600"
             Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.iconpicker_title}}"
             VerticalAlignment="Center" />
-        <controls:ScrollView
+        <fa:FAScrollView
             Grid.Row="1"
             Height="295"
             Margin="0,12,0,0">
@@ -53,7 +53,7 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-        </controls:ScrollView>
+        </fa:FAScrollView>
         <DockPanel Grid.Row="2" LastChildFill="False">
             <Button
                 Click="Cancel_Click"

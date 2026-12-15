@@ -20,27 +20,27 @@
             FontWeight="600"
             Grid.Row="0"
             Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_title}}" />
-        <tio:Form
+        <fa:FAForm
             Grid.Row="1"
             HorizontalAlignment="Stretch"
             LabelPosition="Top"
             Margin="0,10,0,15">
-            <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_roleNameLabel}}">
+            <fa:FAFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_roleNameLabel}}">
                 <DataValidationErrors>
                     <TextBox
                         PlaceholderText="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_roleNamePlaceholder}}"
                         Text="{Binding RoleName}"
                         tio:FocusHelper.DialogFocusHint="True" />
                 </DataValidationErrors>
-            </tio:FormItem>
-            <tio:FormItem Label="uuid">
+            </fa:FAFormItem>
+            <fa:FAFormItem Label="uuid">
                 <StackPanel Spacing="4">
                     <DataValidationErrors>
                         <TextBox PlaceholderText="uuid" Text="{Binding Uuid}" />
                     </DataValidationErrors>
                     <CheckBox Content="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_syncUuidCheckBox}}" IsChecked="{Binding SyncUuid}" />
                 </StackPanel>
-            </tio:FormItem>
+            </fa:FAFormItem>
             <fa:FAInfoBar
                 CornerRadius="10"
                 IsClosable="False"
@@ -49,7 +49,7 @@
                 Message="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_uuidWarning}}"
                 Severity="Warning"
                 Title="{Translate {x:Static loc:ComponentsLanguageManager+Keys.renameofflineaccount_warningHeader}}" />
-        </tio:Form>
+        </fa:FAForm>
         <StackPanel
             Grid.Row="2"
             HorizontalAlignment="Right"

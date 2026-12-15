@@ -1,3 +1,4 @@
+using TioDialogResult = TioUi.Common.DialogResult;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -348,7 +349,7 @@ public partial class ResourcePacks : UserControl, INotifyPropertyChanged, IDispo
         if (selected.Length < 2) return;
         if (await ConfirmDeleteAsync(string.Format(
                 CommonLanguageManager.Instance.resourceList_deleteSelectedConfirmPack.CurrentValue(), selected.Length,
-                PackName)) == DialogResult.Yes)
+                PackName)) == TioDialogResult.Yes)
             await DeleteAsync(selected);
     }
 
@@ -357,7 +358,7 @@ public partial class ResourcePacks : UserControl, INotifyPropertyChanged, IDispo
         if (GetItem(sender) is not { } item) return;
         if (await ConfirmDeleteAsync(string.Format(
                 CommonLanguageManager.Instance.resourceList_deleteConfirmPack.CurrentValue(), PackName,
-                item.DisplayName)) == DialogResult.Yes)
+                item.DisplayName)) == TioDialogResult.Yes)
             await DeleteAsync([item]);
     }
 
@@ -407,7 +408,7 @@ public partial class ResourcePacks : UserControl, INotifyPropertyChanged, IDispo
         await topLevel.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(Path.GetDirectoryName(item.Info.FilePath)!));
     }
 
-    private async Task<DialogResult> ConfirmDeleteAsync(string message)
+    private async Task<TioDialogResult> ConfirmDeleteAsync(string message)
     {
         return await OverlayDialog.ShowStandardAsync(new TextBlock
         {

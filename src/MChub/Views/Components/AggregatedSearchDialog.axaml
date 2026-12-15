@@ -1,5 +1,5 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Components.AggregatedSearchDialog"
@@ -7,11 +7,11 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:aggregatedSearch="clr-namespace:MChub.Core.Module.AggregatedSearch;assembly=MChub.Core"
     xmlns:components="clr-namespace:MChub.Views.Components"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:entries1="clr-namespace:MChub.Core.Classes.Entries;assembly=MChub.Core"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -27,7 +27,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="tio|SelectionListItem:selected TextBlock">
+        <Style Selector="fa|FASelectionListItem:selected TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource SystemAccentColor}" />
         </Style>
     </UserControl.Styles>
@@ -36,27 +36,27 @@
             Background="Transparent"
             DockPanel.Dock="Top"
             Name="DragMove">
-            <tio:SelectionList
+            <fa:FASelectionList
                 DockPanel.Dock="Left"
                 HorizontalAlignment="Left"
                 ItemsSource="{Binding Data.UiProperty.AggregatedSearchTypes}"
                 Margin="11,10,0,0"
                 SelectedItem="{Binding Data.UiProperty.AggregatedSelectedType}"
                 WindowDecorationProperties.ElementRole="User">
-                <tio:SelectionList.ItemTemplate>
+                <fa:FASelectionList.ItemTemplate>
                     <DataTemplate DataType="aggregatedSearch:AggregatedSearchType">
                         <TextBlock Margin="7,3" Text="{Binding DisplayText}" />
                     </DataTemplate>
-                </tio:SelectionList.ItemTemplate>
-                <tio:SelectionList.Indicator>
+                </fa:FASelectionList.ItemTemplate>
+                <fa:FASelectionList.Indicator>
                     <Border Background="{DynamicResource IndicatorBackground}" CornerRadius="10" />
-                </tio:SelectionList.Indicator>
-                <tio:SelectionList.ItemsPanel>
+                </fa:FASelectionList.Indicator>
+                <fa:FASelectionList.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal" />
                     </ItemsPanelTemplate>
-                </tio:SelectionList.ItemsPanel>
-            </tio:SelectionList>
+                </fa:FASelectionList.ItemsPanel>
+            </fa:FASelectionList>
             <Button
                 Click="Button_OnClick"
                 DockPanel.Dock="Right"
@@ -86,7 +86,7 @@
                     Text="&#xe615;" />
             </TextBox.InnerRightContent>
         </TextBox>
-        <controls:ScrollView Classes="Flat" Margin="10,0,5,10">
+        <fa:FAScrollView Classes="Flat" Margin="10,0,5,10">
             <ListBox
                 ItemsSource="{Binding Data.UiProperty.AggregatedSearchResults}"
                 Margin="0,0,5,0"
@@ -118,6 +118,6 @@
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
-        </controls:ScrollView>
+        </fa:FAScrollView>
     </DockPanel>
 </UserControl>

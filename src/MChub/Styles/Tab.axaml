@@ -1,7 +1,7 @@
 <Styles
     xmlns="https://github.com/avaloniaui"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+   
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:fa="using:FluentAvalonia.UI.Controls">
     <Style Selector="Button.tab-add-btn">
         <Style Selector="^">
             <Setter Property="Background" Value="Transparent" />
@@ -10,23 +10,23 @@
             <Setter Property="Background" Value="{DynamicResource ButtonDefaultPointeroverBackground}" />
         </Style>
     </Style>
-    <Style Selector="tio|SelectionListItem Border#ItemRoot">
+    <Style Selector="fa|FASelectionListItem Border#ItemRoot">
         <Setter Property="Background" Value="{DynamicResource TabBackground}" />
         <Style Selector="^ Button#CloseButton">
             <Setter Property="Opacity" Value="0" />
         </Style>
     </Style>
-    <Style Selector="tio|SelectionListItem Border#TabAccentBar">
+    <Style Selector="fa|FASelectionListItem Border#TabAccentBar">
         <Setter Property="IsVisible" Value="False" />
         <Setter Property="Opacity" Value="0" />
     </Style>
-    <Style Selector="tio|SelectionListItem:pointerover Border#ItemRoot">
+    <Style Selector="fa|FASelectionListItem:pointerover Border#ItemRoot">
         <Setter Property="Background" Value="{DynamicResource TabHover}" />
         <Style Selector="^ Button#CloseButton">
             <Setter Property="Opacity" Value="1" />
         </Style>
     </Style>
-    <Style Selector="tio|SelectionListItem:selected Border#ItemRoot">
+    <Style Selector="fa|FASelectionListItem:selected Border#ItemRoot">
         <Setter Property="Background" Value="{DynamicResource TabSelected}" />
         <Style Selector="^ Button#CloseButton">
             <Setter Property="Opacity" Value="1" />

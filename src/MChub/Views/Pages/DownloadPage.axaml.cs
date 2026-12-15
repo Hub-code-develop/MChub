@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
+using Avalonia.Controls;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,7 +45,7 @@ public partial class DownloadPage : Dsc, ITioTabPage
 
     private void RestoreNavState()
     {
-        var navMenu = this.FindControl<NavMenu>("NavMenu");
+        var navMenu = this.FindControl<FANavMenu>("NavMenu");
         if (navMenu is null) return;
 
         WireNavPersistence(navMenu);
@@ -60,7 +61,7 @@ public partial class DownloadPage : Dsc, ITioTabPage
             navMenu.SelectedItem = target;
     }
 
-    private void WireNavPersistence(NavMenu navMenu)
+    private void WireNavPersistence(FANavMenu navMenu)
     {
         WireCollapsePersistence("JavaEditionNavItem", value => Data.ConfigEntry.DownloadJavaEditionExpanded = !value);
         WireCollapsePersistence("BedrockEditionNavItem", value => Data.ConfigEntry.DownloadBedrockEditionExpanded = !value);
@@ -69,19 +70,19 @@ public partial class DownloadPage : Dsc, ITioTabPage
 
     private void WireCollapsePersistence(string itemName, Action<bool> setter)
     {
-        if (this.FindControl<NavMenuItem>(itemName) is not { } item) return;
+        if (this.FindControl<FANavMenuItem>(itemName) is not { } item) return;
         item.PropertyChanged += (_, e) =>
         {
-            if (e.Property == NavMenuItem.IsVerticalCollapsedProperty)
+            if (e.Property == FANavMenuItem.IsVerticalCollapsedProperty)
                 setter(item.IsVerticalCollapsed);
         };
     }
 
-    private static IEnumerable<NavMenuItem> GetLeafItems(ItemsControl parent)
+    private static IEnumerable<FANavMenuItem> GetLeafItems(ItemsControl parent)
     {
-        foreach (var item in parent.Items.OfType<NavMenuItem>())
+        foreach (var item in parent.Items.OfType<FANavMenuItem>())
         {
-            if (item.Items.OfType<NavMenuItem>().Any())
+            if (item.Items.OfType<FANavMenuItem>().Any())
             {
                 foreach (var child in GetLeafItems(item))
                     yield return child;

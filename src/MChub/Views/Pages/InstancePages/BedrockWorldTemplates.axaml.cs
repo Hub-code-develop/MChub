@@ -1,3 +1,4 @@
+using TioDialogResult = TioUi.Common.DialogResult;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -174,7 +175,7 @@ public partial class BedrockWorldTemplates : UserControl, INotifyPropertyChanged
         if (selected.Length >= 2 &&
             await ConfirmDeleteAsync(string.Format(
                 CommonLanguageManager.Instance.worldTemplates_deleteSelectedConfirm.CurrentValue(),
-                selected.Length)) == DialogResult.Yes)
+                selected.Length)) == TioDialogResult.Yes)
             await DeleteAsync(selected);
     }
 
@@ -183,7 +184,7 @@ public partial class BedrockWorldTemplates : UserControl, INotifyPropertyChanged
         if (GetItem(sender) is { } item &&
             await ConfirmDeleteAsync(string.Format(
                 CommonLanguageManager.Instance.worldTemplates_deleteConfirm.CurrentValue(), item.DisplayName)) ==
-            DialogResult.Yes)
+            TioDialogResult.Yes)
             await DeleteAsync([item]);
     }
 
@@ -213,7 +214,7 @@ public partial class BedrockWorldTemplates : UserControl, INotifyPropertyChanged
         await topLevel.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(Path.GetDirectoryName(item.Info.FilePath)!));
     }
 
-    private async Task<DialogResult> ConfirmDeleteAsync(string message)
+    private async Task<TioDialogResult> ConfirmDeleteAsync(string message)
     {
         return await OverlayDialog.ShowStandardAsync(
             new TextBlock { Margin = new Thickness(24), Text = message, TextWrapping = TextWrapping.Wrap }, null,

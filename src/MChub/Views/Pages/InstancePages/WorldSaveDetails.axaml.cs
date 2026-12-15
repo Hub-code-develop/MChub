@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -26,7 +27,7 @@ public partial class WorldSaveDetails : UserControl
 
     private void NavMenu_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if ((sender as NavMenu)?.SelectedItem is NavMenuItem { Tag: WorldSaveDetailsPage page })
+        if ((sender as FANavMenu)?.SelectedItem is NavMenuItem { Tag: WorldSaveDetailsPage page })
             ((WorldSaveDetailsViewModel)DataContext).SelectedPage = page;
     }
 

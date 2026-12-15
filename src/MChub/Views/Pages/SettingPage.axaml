@@ -1,48 +1,48 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.SettingPage"
     x:DataType="pages:SettingPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:loc="using:MChub.Localization"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:p="clr-namespace:MChub.Views.Pages.SettingPages"
     xmlns:pages="clr-namespace:MChub.Views.Pages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel>
-        <controls:ScrollView
+        <fa:FAScrollView
             Classes="Flat"
             DockPanel.Dock="Left"
             HorizontalAlignment="Left"
             Margin="7,0,10,10"
             Width="173">
-            <tio:NavMenu
+            <fa:FANavMenu
                 Margin="0,0,10,0"
                 Name="NavMenu"
                 SelectionChanged="NavMenu_OnSelectionChanged"
                 Theme="{StaticResource FlatScrollBarTheme}">
-                <tio:NavMenuItem
+                <fa:FANavMenuItem
                     Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_General}}"
                     IsVerticalCollapsed="{Binding !Data.ConfigEntry.SettingsNavGeneralExpanded}"
                     Name="GeneralNavItem">
-                    <tio:NavMenuItem.Icon>
+                    <fa:FANavMenuItem.Icon>
                         <TextBlock
                             FontFamily="{StaticResource IconFont}"
                             FontSize="18"
                             Margin="0,-1"
                             Padding="3,0,1,0"
                             Text="&#xe66f;" />
-                    </tio:NavMenuItem.Icon>
-                    <tio:NavMenuItem
+                    </fa:FANavMenuItem.Icon>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Appearance}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Appearance}}"
                         IsSelected="True">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="16"
@@ -50,13 +50,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe667;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Notification}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Notification}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -64,13 +64,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe664;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Storage}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Storage}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -78,13 +78,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe662;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:OtherSettings}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_OtherSettings}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -92,13 +92,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe668;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Shortcuts}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Shortcuts}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -106,13 +106,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe66c;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:AiSettings}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Ai}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -120,14 +120,14 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe62b;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:About}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_About}}"
                         Name="AboutItem">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -135,26 +135,26 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe66b;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                </tio:NavMenuItem>
-                <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                </fa:FANavMenuItem>
+                <fa:FANavMenuItem
                     Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Game}}"
                     IsVerticalCollapsed="{Binding !Data.ConfigEntry.SettingsNavGameExpanded}"
                     Name="GameNavItem">
-                    <tio:NavMenuItem.Icon>
+                    <fa:FANavMenuItem.Icon>
                         <TextBlock
                             FontFamily="{StaticResource IconFont}"
                             FontSize="18"
                             Margin="0,-1"
                             Padding="1,0,3,0"
                             Text="&#xe657;" />
-                    </tio:NavMenuItem.Icon>
-                    <tio:NavMenuItem
+                    </fa:FANavMenuItem.Icon>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Account}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Account}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -162,13 +162,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe663;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:JavaRuntime}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_JavaRuntime}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="16"
@@ -176,13 +176,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe66a;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:GameFolder}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_GameFolder}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="14"
@@ -190,13 +190,13 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe669;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Advanced}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Advanced}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="16"
@@ -204,26 +204,26 @@
                                 Padding="2,0,0,0"
                                 Text="&#xe660;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                </tio:NavMenuItem>
-                <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                </fa:FANavMenuItem>
+                <fa:FANavMenuItem
                     Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Network}}"
                     IsVerticalCollapsed="{Binding !Data.ConfigEntry.SettingsNavNetworkExpanded}"
                     Name="NetworkNavItem">
-                    <tio:NavMenuItem.Icon>
+                    <fa:FANavMenuItem.Icon>
                         <TextBlock
                             FontFamily="{StaticResource IconFont}"
                             FontSize="17"
                             Margin="0,-1"
                             Padding="3,0,1,0"
                             Text="&#xe65a;" />
-                    </tio:NavMenuItem.Icon>
-                    <tio:NavMenuItem
+                    </fa:FANavMenuItem.Icon>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Download}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Download}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="15"
@@ -231,13 +231,13 @@
                                 Padding="1,0,0,0"
                                 Text="&#xe661;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                    <tio:NavMenuItem
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                    <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type p:Proxy}"
                         Header="{Translate {x:Static loc:PagesLanguageManager+Keys.settingpage_Proxy}}">
-                        <tio:NavMenuItem.Icon>
+                        <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"
                                 FontSize="17"
@@ -245,11 +245,11 @@
                                 Padding="2,0,1,0"
                                 Text="&#xe665;"
                                 VerticalAlignment="Center" />
-                        </tio:NavMenuItem.Icon>
-                    </tio:NavMenuItem>
-                </tio:NavMenuItem>
-            </tio:NavMenu>
-        </controls:ScrollView>
+                        </fa:FANavMenuItem.Icon>
+                    </fa:FANavMenuItem>
+                </fa:FANavMenuItem>
+            </fa:FANavMenu>
+        </fa:FAScrollView>
         <Grid RowDefinitions="Auto,*">
             <Grid
                 ColumnDefinitions="Auto,Auto,Auto,*"
@@ -298,7 +298,7 @@
                         Text="&#xe645;" />
                 </Button>
             </Grid>
-            <controls:ScrollView Grid.Row="1" Margin="0,0,5,0">
+            <fa:FAScrollView Grid.Row="1" Margin="0,0,5,0">
                 <TransitioningContentControl
                     Content="{Binding CurrentPage}"
                     Margin="20,0,30,20"
@@ -308,7 +308,7 @@
                         <CrossFade Duration="0:0:0.2" />
                     </TransitioningContentControl.PageTransition>
                 </TransitioningContentControl>
-            </controls:ScrollView>
+            </fa:FAScrollView>
         </Grid>
     </DockPanel>
 </UserControl>

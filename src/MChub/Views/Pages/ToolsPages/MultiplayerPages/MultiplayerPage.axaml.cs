@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -166,7 +167,7 @@ public partial class MultiplayerPage : UserControl, ITioTabPage
     private void NavMenu_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (_isSelectingSection ||
-            sender is not NavMenu { SelectedItem: NavMenuItem { Tag: string sectionName } } ||
+            sender is not FANavMenu { SelectedItem: NavMenuItem { Tag: string sectionName } } ||
             !Enum.TryParse<MultiplayerSection>(sectionName, out var section))
             return;
 
@@ -257,7 +258,7 @@ public partial class MultiplayerPage : UserControl, ITioTabPage
         Logger.Info($"[Multiplayer] Selected Play It standalone section.");
     }
 
-    private void ApplyStandaloneHeader(NavMenuItem item, Bitmap? bitmap, IMultiplayerPageLifecycle viewModel)
+    private void ApplyStandaloneHeader(FANavMenuItem item, Bitmap? bitmap, IMultiplayerPageLifecycle viewModel)
     {
         NavMenu.SelectedItem = item;
         HeaderTitle.Text = item.Header?.ToString() ?? string.Empty;

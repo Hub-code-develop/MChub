@@ -20,12 +20,12 @@
             FontWeight="600"
             Grid.Row="0"
             Text="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_title}}" />
-        <tio:Form
+        <fa:FAForm
             Grid.Row="1"
             HorizontalAlignment="Stretch"
             LabelPosition="Top"
             Margin="0,10,0,15">
-            <tio:FormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_roleNameLabel}}">
+            <fa:FAFormItem Label="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_roleNameLabel}}">
                 <StackPanel Spacing="4">
                     <DataValidationErrors>
                         <TextBox
@@ -35,17 +35,17 @@
                     </DataValidationErrors>
                     <CheckBox Content="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_ignoreStandardCheckBox}}" IsChecked="{Binding IgnoreStandard}" />
                 </StackPanel>
-            </tio:FormItem>
+            </fa:FAFormItem>
             <Expander
                 BorderBrush="{DynamicResource PopupBorderBrush}"
                 BorderThickness="1"
                 Header="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_advancedSettingsExpander}}">
                 <StackPanel>
-                    <tio:FormItem Label="Uuid" Margin="15,5,15,15">
+                    <fa:FAFormItem Label="Uuid" Margin="15,5,15,15">
                         <DataValidationErrors>
                             <TextBox PlaceholderText="Uuid" Text="{Binding Uuid}" />
                         </DataValidationErrors>
-                    </tio:FormItem>
+                    </fa:FAFormItem>
                     <fa:FAInfoBar
                         CornerRadius="10"
                         IsClosable="False"
@@ -56,7 +56,7 @@
                         Title="{Translate {x:Static loc:ComponentsLanguageManager+Keys.offline_warningHeader}}" />
                 </StackPanel>
             </Expander>
-        </tio:Form>
+        </fa:FAForm>
         <StackPanel
             Grid.Row="2"
             HorizontalAlignment="Right"

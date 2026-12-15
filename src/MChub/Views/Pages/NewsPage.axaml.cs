@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -30,7 +30,7 @@ public partial class NewsPage : Dsc, ITioTabPage
         if (!isInset)
         {
             Margin = new Thickness(10, 0, 10, 10);
-            ScrollView.VerticalScrollMode = ScrollMode.Enabled;
+            ScrollView.VerticalScrollMode = FluentAvalonia.UI.Controls.ScrollMode.Enabled;
             Button.Margin = new Thickness(15, 2, 0, 0);
         }
     }

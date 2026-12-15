@@ -1,42 +1,42 @@
-﻿<UserControl
-    d:DesignHeight="450"
+<UserControl
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.ToolsPage"
     x:DataType="pages:ToolsPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pages="clr-namespace:MChub.Views.Pages"
-    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:toolsPages="clr-namespace:MChub.Views.Pages.ToolsPages"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <DockPanel>
-        <controls:ScrollView
+        <fa:FAScrollView
             Classes="Flat"
             DockPanel.Dock="Left"
             HorizontalAlignment="Left"
             Margin="7,0,10,10"
             Width="150">
-            <tio:NavMenu Margin="0,0,10,0" Theme="{StaticResource FlatScrollBarTheme}">
-                <tio:NavMenuItem
+            <fa:FANavMenu Margin="0,0,10,0" Theme="{StaticResource FlatScrollBarTheme}">
+                <fa:FANavMenuItem
                     Command="{Binding NavigateTypeCommand}"
                     CommandParameter="{x:Type toolsPages:BedrockToolsPage}"
                     Header="{Translate {x:Static loc:PagesLanguageManager+Keys.toolspage_BedrockEdition}}"
                     IsSelected="True"
                     IsVisible="{Binding IsWindows}">
-                    <tio:NavMenuItem.Icon>
+                    <fa:FANavMenuItem.Icon>
                         <TextBlock
                             FontFamily="{StaticResource IconFont}"
                             FontSize="16"
                             Margin="-1,-1,0,-1"
                             Padding="1,0"
                             Text="&#xe670;" />
-                    </tio:NavMenuItem.Icon>
-                </tio:NavMenuItem>
-            </tio:NavMenu>
-        </controls:ScrollView>
+                    </fa:FANavMenuItem.Icon>
+                </fa:FANavMenuItem>
+            </fa:FANavMenu>
+        </fa:FAScrollView>
 
         <Grid RowDefinitions="Auto,*">
             <StackPanel

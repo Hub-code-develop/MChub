@@ -1,11 +1,11 @@
 <UserControl
-    d:DesignHeight="450"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
     d:DesignWidth="800"
     mc:Ignorable="d"
     x:Class="MChub.Views.Pages.InstancePages.Files"
     x:DataType="instancePages:Files"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:instancePages="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -82,7 +82,7 @@
                 FontSize="38"
                 Margin="10,5"
                 Text="{Binding Instance.StorageUsage.VersionFolderSizeText}" />
-            <controls:ScrollView Classes="Flat">
+            <fa:FAScrollView Classes="Flat">
                 <StackPanel Margin="8,0" Spacing="5">
                     <Grid
                         ColumnDefinitions="*,*"
@@ -486,7 +486,7 @@
                         </Border>
                     </Grid>
                 </StackPanel>
-            </controls:ScrollView>
+            </fa:FAScrollView>
         </DockPanel>
     </Panel>
 </UserControl>

@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="MChub.Views.Pages.InstancePages.WorldSavePlayers"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     x:Class="MChub.Views.Pages.InstancePages.WorldSavePlayers"
     x:DataType="local:WorldSaveDetailsViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <Grid RowDefinitions="Auto,*">
@@ -12,7 +12,7 @@
                 FontWeight="SemiBold"
                 Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveplayers_title}}" />
         </StackPanel>
-        <controls:ScrollView Grid.Row="1" Margin="0,7,0,0">
+        <fa:FAScrollView Grid.Row="1" Margin="0,7,0,0">
             <StackPanel Margin="0,7,0,0" Spacing="12">
                 <TextBlock IsVisible="{Binding IsLoading}" Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveplayers_loading}}" />
                 <TextBlock IsVisible="{Binding !HasPlayers}" Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveplayers_noPlayers}}" />
@@ -124,6 +124,6 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
             </StackPanel>
-        </controls:ScrollView>
+        </fa:FAScrollView>
     </Grid>
 </UserControl>

@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="MChub.Views.Pages.InstancePages.WorldSaveOverview"
+xmlns:fa="using:FluentAvalonia.UI.Controls"     x:Class="MChub.Views.Pages.InstancePages.WorldSaveOverview"
     x:DataType="local:WorldSaveDetailsViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="https://github.com/tiouoo/TioUi.Avalonia"
+   
     xmlns:local="clr-namespace:MChub.Views.Pages.InstancePages"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
     <Grid RowDefinitions="Auto,*,Auto">
@@ -10,7 +10,7 @@
             FontSize="22"
             FontWeight="SemiBold"
             Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveoverview_title}}" />
-        <controls:ScrollView Grid.Row="1" Margin="0,5,0,0">
+        <fa:FAScrollView Grid.Row="1" Margin="0,5,0,0">
             <StackPanel Margin="0,7,0,0" Spacing="12">
                 <Grid
                     ColumnDefinitions="120,*"
@@ -92,7 +92,7 @@
                     Text="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveoverview_worldLocked}}"
                     TextWrapping="Wrap" />
             </StackPanel>
-        </controls:ScrollView>
+        </fa:FAScrollView>
         <Button
             Command="{Binding SaveLevelSettingsCommand}"
             Content="{Translate {x:Static loc:InstancesLanguageManager+Keys.worldsaveoverview_save}}"
