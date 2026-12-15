@@ -181,7 +181,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                             </StackPanel>
-                            <StackPanel IsVisible="{Binding IsMesaRendererAvailable}" Spacing="5">
+                            <StackPanel IsVisible="{Binding IsVulkanRendererAvailable}" Spacing="5">
                                 <Label
                                     Content="{Translate {x:Static loc:InstancesLanguageManager+Keys.properties_vulkanRenderer}}"
                                     FontSize="13"

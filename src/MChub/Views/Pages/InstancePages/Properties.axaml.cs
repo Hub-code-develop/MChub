@@ -183,6 +183,9 @@ public partial class Properties : Dsc, INotifyPropertyChanged
     /// </summary>
     public bool IsMesaRendererAvailable => !OperatingSystem.IsMacOS();
 
+    /// <summary>Vulkan 渲染器面板：Mesa 驱动仅非 macOS 生效，且游戏版本必须支持 Vulkan。</summary>
+    public bool IsVulkanRendererAvailable => IsMesaRendererAvailable && IsVulkanRendererVisible;
+
     public bool IsMacOS => OperatingSystem.IsMacOS();
 
     public new event PropertyChangedEventHandler? PropertyChanged;
