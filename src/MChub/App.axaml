@@ -3,6 +3,7 @@
     RequestedThemeVariant="Default"
     x:Class="MChub.App"
     xmlns="https://github.com/avaloniaui"
+    xmlns:tio="https://github.com/tiouoo/TioUi.Avalonia"
     xmlns:fluentAvalonia="using:FluentAvalonia.Styling"
    
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:MChub.Localization">
@@ -17,6 +18,7 @@
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
+        <tio:TioUiTheme Language="zh_cn" />
         
         <StyleInclude Source="avares://Irihi.Lingua.Core/Themes/Generic.axaml" />
         <StyleInclude Source="/Styles/AvaloniaEdit.axaml" />
