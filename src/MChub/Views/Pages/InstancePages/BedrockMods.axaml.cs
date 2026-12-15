@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -348,15 +349,15 @@ public partial class BedrockMods : UserControl, INotifyPropertyChanged
                 }
             }
         };
-        var result = await OverlayDialog.ShowStandardAsync(panel, null, this.TryGetHostId(),
-            new OverlayDialogOptions
+        var result = await FAOverlayDialog.ShowStandardAsync(panel, null, this.TryGetHostId(),
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.bedrockMods_modDetailsTitle.CurrentValue(),
-                Buttons = DialogButton.YesNo, OverrideYesButtonText = CommonLanguageManager.Instance.common_save.CurrentValue(),
+                Buttons = FADialogButton.YesNo, OverrideYesButtonText = CommonLanguageManager.Instance.common_save.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanResize = false
             });
-        if (result != DialogResult.Yes) return;
+        if (result != FADialogResult.Yes) return;
         BedrockModManager.Update(Config, item.FileName, entry =>
         {
             entry.Preload = preload.IsChecked == true;
@@ -379,7 +380,7 @@ public partial class BedrockMods : UserControl, INotifyPropertyChanged
     private async Task ConfirmDeleteAsync(BedrockModItem[] items)
     {
         if (items.Length == 0) return;
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -387,15 +388,15 @@ public partial class BedrockMods : UserControl, INotifyPropertyChanged
                     items.Length),
                 TextWrapping = TextWrapping.Wrap
             }, null, this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.resourceList_deleteModsTitle.CurrentValue(),
-                Mode = DialogMode.Error, Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error, Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false, CanResize = false
             });
-        if (result != DialogResult.Yes) return;
+        if (result != FADialogResult.Yes) return;
         var failed = 0;
         foreach (var item in items)
             try

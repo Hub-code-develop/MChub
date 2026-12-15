@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections;
 using System.ComponentModel;
 using System.Windows.Input;
@@ -31,19 +32,19 @@ public static class RenameInstanceDialog
     public static async Task<string?> Show(MinecraftInstance instance, string? hostId)
     {
         var dialog = new RenameInstance(instance);
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        return await OverlayDialog.ShowCustomAsync<string?>(dialog, dialog.DataContext, hostId, options);
+        return await FAOverlayDialog.ShowCustomAsync<string?>(dialog, dialog.DataContext, hostId, options);
     }
 }
 

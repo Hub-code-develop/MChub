@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using AsyncImageLoader;
 using Avalonia;
@@ -72,12 +73,12 @@ public partial class FavoritesPage : UserControl
     {
         if (DataContext is not FavoritesPageViewModel viewModel || viewModel.SelectedCollection is null)
             return;
-        var result = await OverlayDialog.ShowCustomAsync<FavoriteCollectionEditDialog,
+        var result = await FAOverlayDialog.ShowCustomAsync<FavoriteCollectionEditDialog,
             FavoriteCollectionEditDialogViewModel, FavoriteCollectionEditResult>(
             new FavoriteCollectionEditDialogViewModel(viewModel.SelectedCollection), this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Title = CommonLanguageManager.Instance.favorite_edit.CurrentValue(), Buttons = DialogButton.None,
+                Title = CommonLanguageManager.Instance.favorite_edit.CurrentValue(), Buttons = FADialogButton.None,
                 CanResize = false
             });
         if (result is not null)

@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using AvaloniaEdit.Document;
@@ -62,10 +63,10 @@ internal static class LogSharingInteraction
             topLevel.Notice(string.Format(CommonLanguageManager.Instance.logShare_platformFailed.CurrentValue(),
                 f.Platform, f.Error), NotificationType.Warning);
 
-        await OverlayDialog.ShowCustomAsync<LogShareResultDialog, LogShareResultDialogViewModel, object>(
-            new LogShareResultDialogViewModel(results), view.TryGetHostId(), new OverlayDialogOptions
+        await FAOverlayDialog.ShowCustomAsync<LogShareResultDialog, LogShareResultDialogViewModel, object>(
+            new LogShareResultDialogViewModel(results), view.TryGetHostId(), new FAOverlayDialogOptions
             {
-                Buttons = DialogButton.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false
             });

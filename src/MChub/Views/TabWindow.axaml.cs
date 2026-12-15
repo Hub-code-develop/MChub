@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Avalonia;
@@ -463,33 +464,33 @@ public partial class TabWindow : TioTabWindowBase
 
     public void OpenCreateInstanceDialog()
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Buttons = DialogButton.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             CanResize = false,
             IsCloseButtonVisible = false
         };
-        _ = OverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
+        _ = FAOverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
             new CreateInstanceDialogViewModel(), this.TryGetHostId(), options);
     }
 
     public async void OpenAddMinecraftFolderDialog()
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<NewMinecraftFolder, NewMinecraftFolderViewModel, MinecraftFolderEntry>(
                 new NewMinecraftFolderViewModel(Data.ConfigEntry.MinecraftFolders
                     .Select(folder => folder.FolderPath).ToList()), this.TryGetHostId(), options);

@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
 using Avalonia.Input.Platform;
@@ -44,11 +45,11 @@ public partial class MultiplayerContentPage : UserControl
 
     private async void EnterJavaPort_OnClick(object? sender, RoutedEventArgs e)
     {
-        var result = await OverlayDialog.ShowCustomAsync<MultiplayerPortDialog, MultiplayerPortDialogViewModel, string>(
+        var result = await FAOverlayDialog.ShowCustomAsync<MultiplayerPortDialog, MultiplayerPortDialogViewModel, string>(
             new MultiplayerPortDialogViewModel(_viewModel.ManualJavaPort), this.GetTopLevel().TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Title = CommonLanguageManager.Instance.multiplayer_enterLanPort.CurrentValue(), Buttons = DialogButton.None,
+                Title = CommonLanguageManager.Instance.multiplayer_enterLanPort.CurrentValue(), Buttons = FADialogButton.None,
                 CanLightDismiss = false, CanResize = false
             });
         if (result is not null) await _viewModel.CreateJavaRoomFromPortAsync(result);

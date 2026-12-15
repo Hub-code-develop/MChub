@@ -19,8 +19,6 @@
     </Application.Resources>
     <Application.Styles>
         <tio:TioUiTheme Language="zh_cn" />
-        <!-- 对话框毛玻璃：必须在 TioUiTheme 之后以覆盖 CustomDialogControl 模板 -->
-        <StyleInclude Source="/Styles/AcrylicDialog.axaml" />
         
         <StyleInclude Source="avares://Irihi.Lingua.Core/Themes/Generic.axaml" />
         <StyleInclude Source="/Styles/AvaloniaEdit.axaml" />

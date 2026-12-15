@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -35,14 +36,14 @@ public partial class JavaDownloadPage : UserControl
             return;
 
         var hostId = this.GetTopLevel().TryGetHostId();
-        var selected = await OverlayDialog
+        var selected = await FAOverlayDialog
             .ShowCustomAsync<JavaVersionDialog, JavaVersionDialogViewModel, JavaDistributionVersion>(
                 new JavaVersionDialogViewModel(item), hostId,
-                new OverlayDialogOptions
+                new FAOverlayDialogOptions
                 {
                     Title = string.Format(CommonLanguageManager.Instance.javaDownload_selectVersion.CurrentValue(),
                         item.DisplayName),
-                    Buttons = DialogButton.None,
+                    Buttons = FADialogButton.None,
                     CanLightDismiss = false, CanResize = false
                 });
         if (selected is null) return;
@@ -54,21 +55,21 @@ public partial class JavaDownloadPage : UserControl
                                                                    StringComparison.OrdinalIgnoreCase));
         if (duplicate && topLevel is not null)
         {
-            var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+            var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
             {
                 Margin = new Thickness(24),
                 Text = string.Format(CommonLanguageManager.Instance.javaDownload_duplicateText.CurrentValue(),
                     selected.Vendor, selected.MajorVersion),
                 TextWrapping = TextWrapping.Wrap
-            }, null, hostId, new OverlayDialogOptions
+            }, null, hostId, new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.javaDownload_alreadyInstalledTitle.CurrentValue(),
-                Buttons = DialogButton.YesNo,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.javaDownload_reinstall.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false, CanResize = false
             });
-            if (result != DialogResult.Yes) return;
+            if (result != FADialogResult.Yes) return;
         }
 
         StartInstall(selected, topLevel);

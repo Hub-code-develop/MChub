@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections;
 using System.ComponentModel;
 using System.Windows.Input;
@@ -32,19 +33,19 @@ public static class ServerEditDialogHelper
         int defaultPort = 25565)
     {
         var dialog = new ServerEditDialog(title, name, address, defaultPort);
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        return await OverlayDialog.ShowCustomAsync<ServerEditResult?>(dialog, dialog.DataContext, hostId,
+        return await FAOverlayDialog.ShowCustomAsync<ServerEditResult?>(dialog, dialog.DataContext, hostId,
             options);
     }
 }

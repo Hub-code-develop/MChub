@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
@@ -65,12 +66,12 @@ public partial class BedrockPackageImportDialog : UserControl
     private static Task<BedrockPackageImportDialogResult?> SelectDestinationAsync(TopLevel topLevel,
         BedrockPackageImportDialogViewModel viewModel)
     {
-        return OverlayDialog.ShowCustomAsync<BedrockPackageImportDialog,
+        return FAOverlayDialog.ShowCustomAsync<BedrockPackageImportDialog,
             BedrockPackageImportDialogViewModel, BedrockPackageImportDialogResult>(viewModel, topLevel.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.bedrockPackageImport_title.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false
             });
     }
 }

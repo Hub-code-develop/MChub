@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -30,10 +31,10 @@ public partial class VanillaInstallation : UserControl
             return;
 
         var page = new MinecraftInstallationPage(item.Entry);
-        await OverlayDialog.ShowCustomAsync<MinecraftInstallationDialogResult>(page, page.DataContext,
-            this.GetTopLevel().TryGetHostId(), new OverlayDialogOptions
+        await FAOverlayDialog.ShowCustomAsync<MinecraftInstallationDialogResult>(page, page.DataContext,
+            this.GetTopLevel().TryGetHostId(), new FAOverlayDialogOptions
             {
-                Buttons = DialogButton.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = false

@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AsyncImageLoader;
@@ -208,7 +209,7 @@ public partial class Screenshots : UserControl, INotifyPropertyChanged, IDisposa
         if (item == null || !File.Exists(item.FilePath))
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -216,17 +217,17 @@ public partial class Screenshots : UserControl, INotifyPropertyChanged, IDisposa
                     item.FileName),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.screenshots_deleteTitle.CurrentValue(),
-                Mode = DialogMode.Error,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-        if (result != DialogResult.Yes)
+        if (result != FADialogResult.Yes)
             return;
 
         try

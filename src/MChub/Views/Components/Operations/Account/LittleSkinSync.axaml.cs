@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Diagnostics;
 using System.Windows.Input;
 using Avalonia.Controls;
@@ -22,18 +23,18 @@ public partial class LittleSkinSync : UserControl
     /// <summary>弹出 LittleSkin 授权同步对话框，完成后返回导入的皮肤数量（取消/失败返回 null）。</summary>
     public static async Task<int?> ShowAndSync(string? hostId)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
-        return await OverlayDialog.ShowCustomAsync<LittleSkinSync, LittleSkinSyncViewModel, int?>(
+        return await FAOverlayDialog.ShowCustomAsync<LittleSkinSync, LittleSkinSyncViewModel, int?>(
             new LittleSkinSyncViewModel(), hostId, options);
     }
 }

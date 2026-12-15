@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
@@ -92,23 +93,23 @@ internal static class BedrockResourceImport
 
         if (confirm)
         {
-            var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+            var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
                 {
                     Margin = new Thickness(24),
                     Text = string.Format(
                         CommonLanguageManager.Instance.bedrockResourceImport_confirmImport.CurrentValue(),
                         validFiles.Count, resourceName), TextWrapping = TextWrapping.Wrap
                 },
-                null, owner.TryGetHostId(), new OverlayDialogOptions
+                null, owner.TryGetHostId(), new FAOverlayDialogOptions
                 {
                     Title = string.Format(
                         CommonLanguageManager.Instance.bedrockResourceImport_importTitle.CurrentValue(),
-                        resourceName), Buttons = DialogButton.YesNo,
+                        resourceName), Buttons = FADialogButton.YesNo,
                     OverrideYesButtonText = CommonLanguageManager.Instance.bedrockResourceImport_import.CurrentValue(),
                     OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                     CanResize = false
                 });
-            if (result != DialogResult.Yes) return;
+            if (result != FADialogResult.Yes) return;
         }
 
         var succeeded = 0;

@@ -1,4 +1,5 @@
-﻿using Avalonia;
+using FluentAvalonia.UI.Controls;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -239,12 +240,12 @@ public partial class NewTabPage : InstanceListPageBase, IContextMenuTabPage
         if (worldInfo == null)
             return;
 
-        await OverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
+        await FAOverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
             new WorldSaveDetailsViewModel(worldInfo, target.Instance), this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Mode = DialogMode.None,
-                Buttons = DialogButton.None,
+                Mode = FADialogMode.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = true,

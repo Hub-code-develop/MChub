@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Avalonia.Controls;
@@ -55,18 +56,18 @@ public partial class CreateInstanceDialog : UserControl
     {
         if (DataContext is not CreateInstanceDialogViewModel viewModel) return;
 
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
-        var result = await OverlayDialog.ShowCustomAsync<IconPicker, IconPickerViewModel, IconPickerResult>(
+        var result = await FAOverlayDialog.ShowCustomAsync<IconPicker, IconPickerViewModel, IconPickerResult>(
             new IconPickerViewModel(), this.TryGetHostId(), options);
         if (result is null) return;
         await viewModel.SetPendingIconAsync(result);

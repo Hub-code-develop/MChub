@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -500,7 +501,7 @@ public partial class Mods : UserControl, INotifyPropertyChanged, IDisposable
         if (selected.Length < 1)
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -508,15 +509,15 @@ public partial class Mods : UserControl, INotifyPropertyChanged, IDisposable
                     selected.Length),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.resourceList_deleteModsTitle.CurrentValue(),
-                Mode = DialogMode.Error, Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error, Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false, CanResize = false
             });
-        if (result != DialogResult.Yes)
+        if (result != FADialogResult.Yes)
             return;
 
         await RunSelectedFileActionAsync(selected, item => File.Delete(item.Info.FilePath), null,
@@ -557,14 +558,14 @@ public partial class Mods : UserControl, INotifyPropertyChanged, IDisposable
         if (GetModItem(sender) is not { } item)
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+        var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
         {
             Margin = new Thickness(24),
             Text = string.Format(CommonLanguageManager.Instance.resourceList_deleteConfirm.CurrentValue(),
                 item.DisplayName),
             TextWrapping = TextWrapping.Wrap
         }, null, this.TryGetHostId(), CreateDeleteConfirmationOptions());
-        if (result == DialogResult.Yes)
+        if (result == FADialogResult.Yes)
             await RunSelectedFileActionAsync([item], mod => File.Delete(mod.Info.FilePath), null,
                 CommonLanguageManager.Instance.dashboard_delete.CurrentValue());
     }
@@ -892,12 +893,12 @@ public partial class Mods : UserControl, INotifyPropertyChanged, IDisposable
         return (sender as Control)?.Tag as ModItem;
     }
 
-    private static OverlayDialogOptions CreateDeleteConfirmationOptions()
+    private static FAOverlayDialogOptions CreateDeleteConfirmationOptions()
     {
-        return new OverlayDialogOptions
+        return new FAOverlayDialogOptions
         {
             Title = CommonLanguageManager.Instance.resourceList_deleteModsTitle.CurrentValue(),
-            Mode = DialogMode.Error, Buttons = DialogButton.YesNo,
+            Mode = FADialogMode.Error, Buttons = FADialogButton.YesNo,
             OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
             OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
             CanLightDismiss = false, CanResize = false

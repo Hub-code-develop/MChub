@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -77,11 +78,11 @@ public partial class ContinuePlayWidget : IWidgetContent, INotifyPropertyChanged
             return;
         var world = await new WorldSaveService().ReadAsync(target.Instance, target.Id);
         if (world == null) return;
-        await OverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
-            new WorldSaveDetailsViewModel(world, target.Instance), this.TryGetHostId(), new OverlayDialogOptions
+        await FAOverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
+            new WorldSaveDetailsViewModel(world, target.Instance), this.TryGetHostId(), new FAOverlayDialogOptions
             {
-                Mode = DialogMode.None,
-                Buttons = DialogButton.None,
+                Mode = FADialogMode.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = true,

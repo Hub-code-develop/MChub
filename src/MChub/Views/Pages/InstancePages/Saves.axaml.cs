@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AsyncImageLoader;
@@ -434,7 +435,7 @@ public partial class Saves : UserControl, INotifyPropertyChanged, IDisposable
             return;
         }
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -444,7 +445,7 @@ public partial class Saves : UserControl, INotifyPropertyChanged, IDisposable
             },
             null, this.TryGetHostId(), CreateDeleteConfirmationOptions(
                 CommonLanguageManager.Instance.saves_deleteSaveTitle.CurrentValue()));
-        if (result != DialogResult.Yes)
+        if (result != FADialogResult.Yes)
             return;
         try
         {
@@ -481,13 +482,13 @@ public partial class Saves : UserControl, INotifyPropertyChanged, IDisposable
             topLevel.Notice(message, type);
     }
 
-    private static OverlayDialogOptions CreateDeleteConfirmationOptions(string title)
+    private static FAOverlayDialogOptions CreateDeleteConfirmationOptions(string title)
     {
-        return new OverlayDialogOptions
+        return new FAOverlayDialogOptions
         {
             Title = title,
-            Mode = DialogMode.Error,
-            Buttons = DialogButton.YesNo,
+            Mode = FADialogMode.Error,
+            Buttons = FADialogButton.YesNo,
             OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
             OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
             CanLightDismiss = false,
@@ -607,12 +608,12 @@ public partial class Saves : UserControl, INotifyPropertyChanged, IDisposable
 
     private Task ShowInfoAsync(SaveItem item)
     {
-        return OverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
+        return FAOverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
             new WorldSaveDetailsViewModel(item.Info, _instance!), this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Mode = DialogMode.None,
-                Buttons = DialogButton.None,
+                Mode = FADialogMode.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = true,

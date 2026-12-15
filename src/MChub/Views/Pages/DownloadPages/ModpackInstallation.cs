@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Diagnostics;
 using System.Text.Json;
 using Avalonia.Controls;
@@ -35,12 +36,12 @@ internal static class ModpackInstallation
     public static async Task HandleVersionFileClickAsync(ResourceDetailsViewModel viewModel, TopLevel topLevel,
         ResourceVersionFileItem file)
     {
-        var result = await OverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
+        var result = await FAOverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
             ModpackInstallDialogResult>(new ModpackInstallDialogViewModel(viewModel.Name),
-            topLevel.TryGetHostId(), new OverlayDialogOptions
+            topLevel.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.modpack_downloadStep.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false
             });
         if (result is null) return;
         if (result.Destination == ModpackDownloadDestination.SaveAs)
@@ -71,12 +72,12 @@ internal static class ModpackInstallation
         var loading = new QuickDownloadLoadingDialogViewModel(
             string.Format(CommonLanguageManager.Instance.quickDownload_title.CurrentValue(),
                 target.Definition.DisplayName));
-        var loadingDialog = OverlayDialog
+        var loadingDialog = FAOverlayDialog
             .ShowCustomAsync<QuickDownloadLoadingDialog, QuickDownloadLoadingDialogViewModel,
-                object?>(loading, topLevel.TryGetHostId(), new OverlayDialogOptions
+                object?>(loading, topLevel.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = string.Format(CommonLanguageManager.Instance.quickDownload_title.CurrentValue(),
-                    target.Definition.DisplayName), Buttons = DialogButton.None,
+                    target.Definition.DisplayName), Buttons = FADialogButton.None,
                 CanLightDismiss = false, CanResize = false
             });
         try
@@ -111,12 +112,12 @@ internal static class ModpackInstallation
     public static async Task InstallFromFileAsync(TopLevel topLevel, ModDetailsSource source,
         ResourceVersionFileItem file, string? iconUrl, string? suggestedInstanceId)
     {
-        var result = await OverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
+        var result = await FAOverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
             ModpackInstallDialogResult>(new ModpackInstallDialogViewModel(suggestedInstanceId ?? file.DisplayName),
-            topLevel.TryGetHostId(), new OverlayDialogOptions
+            topLevel.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.modpack_downloadStep.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false
             });
         if (result is null) return;
         if (result.Destination == ModpackDownloadDestination.SaveAs)
@@ -139,16 +140,16 @@ internal static class ModpackInstallation
     public static async Task InstallLocalAsync(TopLevel topLevel, string archivePath, ModDetailsSource source,
         string suggestedInstanceId)
     {
-        var result = await OverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
+        var result = await FAOverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
             ModpackInstallDialogResult>(new ModpackInstallDialogViewModel(
                 string.IsNullOrWhiteSpace(suggestedInstanceId)
                     ? Path.GetFileNameWithoutExtension(archivePath)
                     : suggestedInstanceId,
                 false),
-            topLevel.TryGetHostId(), new OverlayDialogOptions
+            topLevel.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.modpack_installTitle.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false
             });
         if (result?.Folder is null || string.IsNullOrWhiteSpace(result.InstanceId)) return;
 
@@ -180,16 +181,16 @@ internal static class ModpackInstallation
             return;
         }
 
-        var result = await OverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
+        var result = await FAOverlayDialog.ShowCustomAsync<ModpackInstallDialog, ModpackInstallDialogViewModel,
             ModpackInstallDialogResult>(new ModpackInstallDialogViewModel(
                 string.IsNullOrWhiteSpace(suggestedInstanceId)
                     ? Path.GetFileNameWithoutExtension(archivePath)
                     : suggestedInstanceId,
                 false),
-            topLevel.TryGetHostId(), new OverlayDialogOptions
+            topLevel.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.modpack_installTitle.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false
             });
         if (result?.Folder is null || string.IsNullOrWhiteSpace(result.InstanceId)) return;
 

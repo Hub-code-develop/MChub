@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -27,17 +28,17 @@ public static class ModpackExportDialogHost
     public static async Task<ModpackExportOptions?> Show(MinecraftInstance instance, string? hostId)
     {
         var dialog = new ModpackExportDialog(instance);
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false
         };
 
-        return await OverlayDialog.ShowCustomAsync<ModpackExportOptions>(dialog, dialog.DataContext, hostId,
+        return await FAOverlayDialog.ShowCustomAsync<ModpackExportOptions>(dialog, dialog.DataContext, hostId,
             options);
     }
 }

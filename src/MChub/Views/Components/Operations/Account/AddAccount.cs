@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using MChub.Core.Minecraft.Classes;
 using MChub.Core.Module.LittleSkin;
@@ -11,37 +12,37 @@ public class AddAccount
 {
     public static async Task<BedrockAccount?> Bedrock(string? hostId)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
-        return await OverlayDialog.ShowCustomAsync<BedrockMicrosoft, BedrockMicrosoftViewModel, BedrockAccount>(
+        return await FAOverlayDialog.ShowCustomAsync<BedrockMicrosoft, BedrockMicrosoftViewModel, BedrockAccount>(
             new BedrockMicrosoftViewModel(), hostId, options);
     }
 
     public static async Task<AccountAdditionResult?> Main(string hostId,
         ObservableCollection<Minecraft.Classes.AuthServer> authServers)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<SelectAccountType, SelectAccountTypeViewModel, SelectAccountTypeResult>(
                 new SelectAccountTypeViewModel(), hostId, options);
 
@@ -58,7 +59,7 @@ public class AddAccount
         if (accounts == null || accounts.Length == 0 || accounts.All(a => a == null)) return null;
 
         var validAccounts = accounts.Where(a => a != null).ToArray();
-        var viewResult = await OverlayDialog.ShowCustomAsync<ViewResult, ViewResultViewModel, object>(
+        var viewResult = await FAOverlayDialog.ShowCustomAsync<ViewResult, ViewResultViewModel, object>(
             new ViewResultViewModel(new ObservableCollection<MinecraftAccount>(validAccounts)),
             hostId, options);
 
@@ -71,15 +72,15 @@ public class AddAccount
     private static async Task<MinecraftAccount[]?> HandleAccountType(Minecraft.Classes.AuthServer authServer,
         ObservableCollection<Minecraft.Classes.AuthServer> authServers, string? hostId)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
@@ -92,17 +93,17 @@ public class AddAccount
         };
     }
 
-    public static async Task<MinecraftAccount[]?> Offline(string? hostId, OverlayDialogOptions options)
+    public static async Task<MinecraftAccount[]?> Offline(string? hostId, FAOverlayDialogOptions options)
     {
-        var result = await OverlayDialog.ShowCustomAsync<Offline, OfflineAccountViewModel, MinecraftAccount>(
+        var result = await FAOverlayDialog.ShowCustomAsync<Offline, OfflineAccountViewModel, MinecraftAccount>(
             new OfflineAccountViewModel(), hostId, options);
 
         return [result];
     }
 
-    public static async Task<MinecraftAccount[]?> Microsoft(string? hostId, OverlayDialogOptions options)
+    public static async Task<MinecraftAccount[]?> Microsoft(string? hostId, FAOverlayDialogOptions options)
     {
-        var result = await OverlayDialog.ShowCustomAsync<Microsoft, MicrosoftAccountViewModel, object>(
+        var result = await FAOverlayDialog.ShowCustomAsync<Microsoft, MicrosoftAccountViewModel, object>(
             new MicrosoftAccountViewModel(), hostId, options);
 
         if (result is "retry") return await Microsoft(hostId, options);
@@ -110,10 +111,10 @@ public class AddAccount
         return [result as MinecraftAccount];
     }
 
-    public static async Task<MinecraftAccount[]?> Yggdrasil(string? hostId, OverlayDialogOptions options,
+    public static async Task<MinecraftAccount[]?> Yggdrasil(string? hostId, FAOverlayDialogOptions options,
         ObservableCollection<Minecraft.Classes.AuthServer> authServers)
     {
-        var result = await OverlayDialog.ShowCustomAsync<Yggdrasil, YggdrasilAccountViewModel, MinecraftAccount[]>(
+        var result = await FAOverlayDialog.ShowCustomAsync<Yggdrasil, YggdrasilAccountViewModel, MinecraftAccount[]>(
             new YggdrasilAccountViewModel(authServers, hostId), hostId, options);
 
         if (result == null) return null;

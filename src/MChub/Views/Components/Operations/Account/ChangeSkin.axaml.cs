@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+using FluentAvalonia.UI.Controls;
+using System.Numerics;
 using System.Windows.Input;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
@@ -107,18 +108,18 @@ public static class ChangeSkinDialog
 {
     public static async Task<string?> Show(string? hostId, string? currentSkinPath)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Center
+            VerticalAnchor = FAVerticalPosition.Center
         };
 
-        var result = await OverlayDialog.ShowCustomAsync<ChangeSkin, ChangeSkinViewModel, string?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<ChangeSkin, ChangeSkinViewModel, string?>(
             new ChangeSkinViewModel(currentSkinPath), hostId, options);
 
         return result;
@@ -129,18 +130,18 @@ public static class ChangeSkinDialog
         var skinPath = Path.Combine(Path.GetTempPath(), $"preview_{account.Name}.png");
         await File.WriteAllBytesAsync(skinPath, Convert.FromBase64String(account.Skin));
 
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Center
+            VerticalAnchor = FAVerticalPosition.Center
         };
 
-        var result = await OverlayDialog.ShowCustomAsync<ChangeSkin, ChangeSkinViewModel, string?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<ChangeSkin, ChangeSkinViewModel, string?>(
             new ChangeSkinViewModel(skinPath, true), hostId, options);
 
         try

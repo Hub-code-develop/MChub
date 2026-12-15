@@ -1,4 +1,5 @@
-﻿using System.Net;
+using FluentAvalonia.UI.Controls;
+using System.Net;
 using Avalonia.Controls.Notifications;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -292,19 +293,19 @@ public class DragDropHandler
     private static async Task HandleAuthServerUrlAsync(string url, string domain, TioTabWindowBase window)
     {
         var hostId = window.HostId;
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<AuthServerDetected, AuthServerDetectedViewModel, AuthServerDetectedAction>(
                 new AuthServerDetectedViewModel(url), hostId, options);
 
@@ -320,7 +321,7 @@ public class DragDropHandler
     }
 
     private static async Task AddAuthServerAsync(string url, string domain, string? hostId,
-        OverlayDialogOptions options, TioTabWindowBase window)
+        FAOverlayDialogOptions options, TioTabWindowBase window)
     {
         var existingServers = Data.ConfigEntry.AuthServers.ToArray();
 
@@ -330,7 +331,7 @@ public class DragDropHandler
             ServerUrl = url
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<AuthServer, AuthServerViewModel, Core.Minecraft.Classes.AuthServer>(
                 vm, hostId, options);
 
@@ -343,10 +344,10 @@ public class DragDropHandler
         }
     }
 
-    private static async Task LoginAccountAsync(string url, string? hostId, OverlayDialogOptions options,
+    private static async Task LoginAccountAsync(string url, string? hostId, FAOverlayDialogOptions options,
         TioTabWindowBase window)
     {
-        var result = await OverlayDialog.ShowCustomAsync<Yggdrasil, YggdrasilAccountViewModel, MinecraftAccount[]>(
+        var result = await FAOverlayDialog.ShowCustomAsync<Yggdrasil, YggdrasilAccountViewModel, MinecraftAccount[]>(
             new YggdrasilAccountViewModel(Data.ConfigEntry.AuthServers, hostId) { ServerUrl = url }, hostId,
             options);
 
@@ -363,15 +364,15 @@ public class DragDropHandler
 
     private static async Task HandleMinecraftFolderAsync(string folderPath, TioTabWindowBase window)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
@@ -382,7 +383,7 @@ public class DragDropHandler
             FolderPath = MinecraftFolderLayout.ResolveGameFolder(folderPath)
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<NewMinecraftFolder, NewMinecraftFolderViewModel, MinecraftFolderEntry>(
                 viewModel, window.HostId, options);
 

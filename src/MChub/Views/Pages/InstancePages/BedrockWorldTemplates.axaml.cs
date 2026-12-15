@@ -1,4 +1,5 @@
-using TioDialogResult = TioUi.Common.DialogResult;
+using FluentAvalonia.UI.Controls;
+using TioDialogResult = FluentAvalonia.UI.Controls.FADialogResult;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -191,13 +192,13 @@ public partial class BedrockWorldTemplates : UserControl, INotifyPropertyChanged
     private async void ShowWorldTemplateDetails_OnClick(object? sender, RoutedEventArgs e)
     {
         if (GetItem(sender) is not { } item) return;
-        await OverlayDialog.ShowStandardAsync(
+        await FAOverlayDialog.ShowStandardAsync(
             new TextBlock { Margin = new Thickness(24), Text = item.DetailsText, TextWrapping = TextWrapping.Wrap },
             null, this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.worldTemplates_detailsTitle.CurrentValue(),
-                Buttons = DialogButton.OK, CanResize = false
+                Buttons = FADialogButton.OK, CanResize = false
             });
     }
 
@@ -216,13 +217,13 @@ public partial class BedrockWorldTemplates : UserControl, INotifyPropertyChanged
 
     private async Task<TioDialogResult> ConfirmDeleteAsync(string message)
     {
-        return await OverlayDialog.ShowStandardAsync(
+        return await FAOverlayDialog.ShowStandardAsync(
             new TextBlock { Margin = new Thickness(24), Text = message, TextWrapping = TextWrapping.Wrap }, null,
             this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.worldTemplates_deleteTitle.CurrentValue(),
-                Mode = DialogMode.Error, Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error, Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false, CanResize = false

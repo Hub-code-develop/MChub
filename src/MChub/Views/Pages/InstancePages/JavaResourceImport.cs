@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.IO.Compression;
 using Avalonia;
 using Avalonia.Controls;
@@ -70,20 +71,20 @@ internal static class JavaResourceImport
 
         if (confirm)
         {
-            var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+            var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
             {
                 Margin = new Thickness(24),
                 Text = string.Format(CommonLanguageManager.Instance.javaResourceImport_confirmImport.CurrentValue(),
                     files.Length, resourceName),
                 TextWrapping = TextWrapping.Wrap
-            }, null, owner?.TryGetHostId(), new OverlayDialogOptions
+            }, null, owner?.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = string.Format(CommonLanguageManager.Instance.javaResourceImport_importTitle.CurrentValue(),
-                    resourceName), Buttons = DialogButton.YesNo,
+                    resourceName), Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.javaResourceImport_import.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(), CanResize = false
             });
-            if (result != DialogResult.Yes)
+            if (result != FADialogResult.Yes)
                 return;
         }
 

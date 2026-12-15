@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -169,12 +170,12 @@ public partial class QuickWorldWidget1x1 : InstanceBoundWidgetBase
             RefreshWorldDisplay();
         }
 
-        await OverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
+        await FAOverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object>(
             new WorldSaveDetailsViewModel(world, instance), this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Mode = DialogMode.None,
-                Buttons = DialogButton.None,
+                Mode = FADialogMode.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = true,

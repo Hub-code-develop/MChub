@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -305,7 +306,7 @@ public partial class ShaderPacks : UserControl, INotifyPropertyChanged
         var selected = GetSelectedItems();
         if (selected.Length < 1) return;
 
-        var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+        var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
         {
             Margin = new Thickness(24),
             Text = string.Format(CommonLanguageManager.Instance.resourceList_deleteSelectedConfirmPack.CurrentValue(),
@@ -313,7 +314,7 @@ public partial class ShaderPacks : UserControl, INotifyPropertyChanged
                 CommonLanguageManager.Instance.resourceList_packNameShaderPack.CurrentValue()),
             TextWrapping = TextWrapping.Wrap
         }, null, this.TryGetHostId(), CreateDeleteConfirmationOptions());
-        if (result == DialogResult.Yes)
+        if (result == FADialogResult.Yes)
             await RunSelectedFileActionAsync(selected, item => File.Delete(item.FilePath),
                 CommonLanguageManager.Instance.dashboard_delete.CurrentValue());
     }
@@ -331,14 +332,14 @@ public partial class ShaderPacks : UserControl, INotifyPropertyChanged
     {
         if (GetShaderPackItem(sender) is not { } item) return;
 
-        var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+        var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
         {
             Margin = new Thickness(24),
             Text = string.Format(CommonLanguageManager.Instance.resourceList_deleteConfirmPack.CurrentValue(),
                 CommonLanguageManager.Instance.resourceList_packNameShaderPack.CurrentValue(), item.FileName),
             TextWrapping = TextWrapping.Wrap
         }, null, this.TryGetHostId(), CreateDeleteConfirmationOptions());
-        if (result == DialogResult.Yes)
+        if (result == FADialogResult.Yes)
             await RunSelectedFileActionAsync([item], shaderPack => File.Delete(shaderPack.FilePath),
                 CommonLanguageManager.Instance.dashboard_delete.CurrentValue());
     }
@@ -568,13 +569,13 @@ public partial class ShaderPacks : UserControl, INotifyPropertyChanged
         return (sender as Control)?.Tag as ShaderPackItem;
     }
 
-    private static OverlayDialogOptions CreateDeleteConfirmationOptions()
+    private static FAOverlayDialogOptions CreateDeleteConfirmationOptions()
     {
-        return new OverlayDialogOptions
+        return new FAOverlayDialogOptions
         {
             Title = string.Format(CommonLanguageManager.Instance.resourceList_deletePackTitle.CurrentValue(),
                 CommonLanguageManager.Instance.resourceList_packNameShaderPack.CurrentValue()),
-            Mode = DialogMode.Error, Buttons = DialogButton.YesNo,
+            Mode = FADialogMode.Error, Buttons = FADialogButton.YesNo,
             OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
             OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
             CanLightDismiss = false, CanResize = false

@@ -1,4 +1,5 @@
-﻿using System.Windows.Input;
+using FluentAvalonia.UI.Controls;
+using System.Windows.Input;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,19 +21,19 @@ public static class EditAccountNoteDialog
 {
     public static async Task<string?> Show(string hostId, string? accountNote)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        var result = await OverlayDialog.ShowCustomAsync<EditAccountNote, EditAccountNoteViewModel, string?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<EditAccountNote, EditAccountNoteViewModel, string?>(
             new EditAccountNoteViewModel(accountNote), hostId, options);
 
         return result;

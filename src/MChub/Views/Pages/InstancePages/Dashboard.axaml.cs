@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia;
@@ -135,7 +136,7 @@ public partial class Dashboard : Dsc, INotifyPropertyChanged, IDisposable
         if (topLevel == null || !Directory.Exists(Instance.InstanceFolderPath))
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -143,17 +144,17 @@ public partial class Dashboard : Dsc, INotifyPropertyChanged, IDisposable
                     Instance.InstanceName),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.dashboard_deleteTitle.CurrentValue(),
-                Mode = DialogMode.Error,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-        if (result != DialogResult.Yes)
+        if (result != FADialogResult.Yes)
             return;
 
         if (!InstanceDeletionCoordinator.TryBegin(Instance))
@@ -302,18 +303,18 @@ public partial class Dashboard : Dsc, INotifyPropertyChanged, IDisposable
         var topLevel = TopLevel.GetTopLevel(this);
         if (topLevel == null) return;
 
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
-        var result = await OverlayDialog.ShowCustomAsync<IconPicker, IconPickerViewModel, IconPickerResult>(
+        var result = await FAOverlayDialog.ShowCustomAsync<IconPicker, IconPickerViewModel, IconPickerResult>(
             new IconPickerViewModel(), this.TryGetHostId(), options);
         if (result == null) return;
 
@@ -389,11 +390,11 @@ public partial class Dashboard : Dsc, INotifyPropertyChanged, IDisposable
             return;
 
         var dialog = new VersionModifyDialog(Instance);
-        var result = await OverlayDialog.ShowCustomAsync<VersionModifyDialogResult>(dialog, dialog.DataContext,
-            this.TryGetHostId(), new OverlayDialogOptions
+        var result = await FAOverlayDialog.ShowCustomAsync<VersionModifyDialogResult>(dialog, dialog.DataContext,
+            this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.dashboard_modifyVersionTitle.CurrentValue(),
-                Buttons = DialogButton.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false
             });

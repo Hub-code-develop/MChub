@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.ComponentModel;
 using System.Collections.ObjectModel;
 using Avalonia.Controls;
@@ -233,7 +234,7 @@ public partial class HomePageViewModel : ObservableObject, IDisposable
         var info = item.WorldInfo ?? (await new WorldSaveService().ScanAsync(item.Instance))
             .FirstOrDefault(world => world.FolderName == item.TargetId);
         if (info == null) return;
-        await OverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object?>(
+        await FAOverlayDialog.ShowCustomAsync<WorldSaveDetails, WorldSaveDetailsViewModel, object?>(
             new WorldSaveDetailsViewModel(info, item.Instance), _view.TryGetHostId(), CreatePickerOptions());
     }
 
@@ -326,32 +327,32 @@ public partial class HomePageViewModel : ObservableObject, IDisposable
 
     private async Task<MinecraftInstance?> PickInstanceAsync()
     {
-        var result = await OverlayDialog.ShowCustomAsync<InstancePickerDialog, InstancePickerDialogViewModel, object?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<InstancePickerDialog, InstancePickerDialogViewModel, object?>(
             new InstancePickerDialogViewModel(), _view.TryGetHostId(), CreatePickerOptions());
         return result as MinecraftInstance;
     }
 
     private async Task<WorldPickItem?> PickWorldAsync(MinecraftInstance instance)
     {
-        var result = await OverlayDialog.ShowCustomAsync<WorldPickerDialog, WorldPickerDialogViewModel, object?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<WorldPickerDialog, WorldPickerDialogViewModel, object?>(
             new WorldPickerDialogViewModel(instance), _view.TryGetHostId(), CreatePickerOptions());
         return result as WorldPickItem;
     }
 
     private async Task<ServerConnectResult?> PickServerAsync(MinecraftInstance instance)
     {
-        var result = await OverlayDialog.ShowCustomAsync<ServerConnectDialog, ServerConnectDialogViewModel, object?>(
-            new ServerConnectDialogViewModel(instance), _view.TryGetHostId(), new OverlayDialogOptions
+        var result = await FAOverlayDialog.ShowCustomAsync<ServerConnectDialog, ServerConnectDialogViewModel, object?>(
+            new ServerConnectDialogViewModel(instance), _view.TryGetHostId(), new FAOverlayDialogOptions
             {
-                Buttons = DialogButton.None, CanLightDismiss = false, CanDragMove = true,
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanDragMove = true,
                 CanResize = false, IsCloseButtonVisible = true
             });
         return result as ServerConnectResult;
     }
 
-    private static OverlayDialogOptions CreatePickerOptions() => new()
+    private static FAOverlayDialogOptions CreatePickerOptions() => new()
     {
-        Buttons = DialogButton.None, CanLightDismiss = true, CanDragMove = true,
+        Buttons = FADialogButton.None, CanLightDismiss = true, CanDragMove = true,
         CanResize = true, IsCloseButtonVisible = true
     };
 

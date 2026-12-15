@@ -1,4 +1,5 @@
-﻿using Avalonia.Controls;
+using FluentAvalonia.UI.Controls;
+using Avalonia.Controls;
 using Avalonia.Media;
 using MChub.Core.Module.AggregatedSearch;
 using MChub.Module.DefaultPage;
@@ -51,16 +52,16 @@ public partial class WidgetsPage : UserControl, ITioTabPage
         if (_workspace == null)
             return;
 
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Buttons = DialogButton.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = false,
             CanResize = false,
             IsCloseButtonVisible = false,
             StyleClass = "undrag"
         };
-        _ = OverlayDialog.ShowCustomAsync<AddWidgetDialog, AddWidgetDialogViewModel, bool>(
+        _ = FAOverlayDialog.ShowCustomAsync<AddWidgetDialog, AddWidgetDialogViewModel, bool>(
             new AddWidgetDialogViewModel(_workspace, this.TryGetHostId()), this.TryGetHostId(), options);
     }
 }

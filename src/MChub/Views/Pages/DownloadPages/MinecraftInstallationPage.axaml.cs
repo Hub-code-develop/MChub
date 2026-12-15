@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -321,13 +322,13 @@ public partial class MinecraftInstallationViewModel : ObservableObject, INotifyD
             .SelectMany(pair =>
                 pair.Value.Select(entry => new LoaderVersionItem(pair.Key, entry, GetLoaderVersion(pair.Key, entry))))
             .ToList();
-        var selected = await OverlayDialog.ShowCustomAsync<LoaderVersionDialog, LoaderVersionDialogViewModel,
+        var selected = await FAOverlayDialog.ShowCustomAsync<LoaderVersionDialog, LoaderVersionDialogViewModel,
             LoaderVersionItem>(new LoaderVersionDialogViewModel(versions), owner.GetTopLevel().TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.minecraftInstall_selectLoaderVersion.CurrentValue(),
-                Buttons = DialogButton.None, CanLightDismiss = false, CanResize = false,
-                VerticalAnchor = VerticalPosition.Top, VerticalOffset = 80
+                Buttons = FADialogButton.None, CanLightDismiss = false, CanResize = false,
+                VerticalAnchor = FAVerticalPosition.Top, VerticalOffset = 80
             });
         if (selected is null || !IsSelected(selected.Kind)) return;
 

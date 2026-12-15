@@ -1,4 +1,5 @@
-﻿using System.Collections;
+using FluentAvalonia.UI.Controls;
+using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Input;
@@ -139,19 +140,19 @@ public partial class YggdrasilAccountViewModel : ObservableObject, IDialogContex
 
     private async void AddServer()
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
-            VerticalAnchor = VerticalPosition.Top,
+            VerticalAnchor = FAVerticalPosition.Top,
             VerticalOffset = 110
         };
 
-        var result = await OverlayDialog.ShowCustomAsync<AuthServer, AuthServerViewModel, Minecraft.Classes.AuthServer>(
+        var result = await FAOverlayDialog.ShowCustomAsync<AuthServer, AuthServerViewModel, Minecraft.Classes.AuthServer>(
             new AuthServerViewModel(_authServers.ToArray()), _hostId, options);
 
         if (result != null)

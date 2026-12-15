@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.ComponentModel;
 using System.Diagnostics;
 using Avalonia;
@@ -61,22 +62,22 @@ public partial class BedrockToolsPage : UserControl
                 return;
             }
 
-            var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+            var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
             {
                 Margin = new Thickness(24),
                 Text = CommonLanguageManager.Instance.bedrockTools_sdkMissingText.CurrentValue(),
                 TextWrapping = TextWrapping.Wrap
-            }, null, this.TryGetHostId(), new OverlayDialogOptions
+            }, null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.bedrockTools_sdkMissingTitle.CurrentValue(),
-                Mode = DialogMode.Warning,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Warning,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.bedrockTools_install.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-            if (result == DialogResult.Yes) StartSdkInstall(topLevel);
+            if (result == FADialogResult.Yes) StartSdkInstall(topLevel);
         }
         catch (Exception exception)
         {
@@ -221,22 +222,22 @@ public partial class BedrockToolsPage : UserControl
             return;
         }
 
-        var result = await OverlayDialog.ShowStandardAsync(new TextBlock
+        var result = await FAOverlayDialog.ShowStandardAsync(new TextBlock
         {
             Margin = new Thickness(24),
             Text = CommonLanguageManager.Instance.bedrockTools_uninstallConfirm.CurrentValue(),
             TextWrapping = TextWrapping.Wrap
-        }, null, this.TryGetHostId(), new OverlayDialogOptions
+        }, null, this.TryGetHostId(), new FAOverlayDialogOptions
         {
             Title = CommonLanguageManager.Instance.bedrockTools_uninstallTitle.CurrentValue(),
-            Mode = DialogMode.Error,
-            Buttons = DialogButton.YesNo,
+            Mode = FADialogMode.Error,
+            Buttons = FADialogButton.YesNo,
             OverrideYesButtonText = CommonLanguageManager.Instance.bedrockTools_uninstall.CurrentValue(),
             OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
             CanLightDismiss = false,
             CanResize = false
         });
-        if (result != DialogResult.Yes) return;
+        if (result != FADialogResult.Yes) return;
 
         try
         {

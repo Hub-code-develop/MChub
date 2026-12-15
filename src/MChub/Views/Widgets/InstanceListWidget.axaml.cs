@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -94,19 +95,19 @@ public partial class InstanceListWidget : IWidgetContent
 
     private async void OnAddFolderRequested(object? sender, RoutedEventArgs e)
     {
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<NewMinecraftFolder, NewMinecraftFolderViewModel, MinecraftFolderEntry>(
                 new NewMinecraftFolderViewModel(Data.ConfigEntry.MinecraftFolders
-                    .Select(folder => folder.FolderPath).ToList()), this.TryGetHostId(), new OverlayDialogOptions
+                    .Select(folder => folder.FolderPath).ToList()), this.TryGetHostId(), new FAOverlayDialogOptions
                 {
-                    Mode = DialogMode.None,
-                    Buttons = DialogButton.None,
+                    Mode = FADialogMode.None,
+                    Buttons = FADialogButton.None,
                     CanLightDismiss = false,
                     CanDragMove = true,
                     IsCloseButtonVisible = false,
                     CanResize = false,
                     VerticalOffset = 110,
-                    VerticalAnchor = VerticalPosition.Top
+                    VerticalAnchor = FAVerticalPosition.Top
                 });
         if (result != null)
             Data.ConfigEntry.MinecraftFolders.Add(result);
@@ -114,10 +115,10 @@ public partial class InstanceListWidget : IWidgetContent
 
     private async void OnCreateInstanceRequested(object? sender, RoutedEventArgs e)
     {
-        await OverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
-            new CreateInstanceDialogViewModel(), this.TryGetHostId(), new OverlayDialogOptions
+        await FAOverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
+            new CreateInstanceDialogViewModel(), this.TryGetHostId(), new FAOverlayDialogOptions
             {
-                Buttons = DialogButton.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanDragMove = true,
                 CanResize = false,

@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
@@ -169,7 +170,7 @@ public partial class Appearance : Dsc, INotifyPropertyChanged
 
     private async void CustomScale_OnClick(object? sender, RoutedEventArgs e)
     {
-        var result = await OverlayDialog.ShowCustomAsync<ScaleInputDialog, ScaleInputDialogViewModel, double?>(
+        var result = await FAOverlayDialog.ShowCustomAsync<ScaleInputDialog, ScaleInputDialogViewModel, double?>(
             new ScaleInputDialogViewModel(Data.ConfigEntry.AppScale), this.TryGetHostId());
         if (result is { } scale)
         {

@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Notifications;
@@ -87,24 +88,24 @@ public partial class About : Dsc
     private async void RestartUpdate_OnClick(object? sender, RoutedEventArgs e)
     {
         if (UpdateApp.ReadyUpdate is not { } update) return;
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
                 Text = CommonLanguageManager.Instance.about_restartReadyText.CurrentValue(),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.about_updateReadyTitle.CurrentValue(),
-                Mode = DialogMode.Question,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Question,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.about_restartNow.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.about_later.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-        if (result != DialogResult.Yes) return;
+        if (result != FADialogResult.Yes) return;
         try
         {
             await UpdateApp.Apply(update);

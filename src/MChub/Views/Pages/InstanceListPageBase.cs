@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -94,19 +95,19 @@ public abstract partial class InstanceListPageBase : Dsc, ITioTabPage
 
     private async void OnAddFolderRequested(object? sender, RoutedEventArgs e)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             CanResize = false,
             VerticalOffset = 110,
-            VerticalAnchor = VerticalPosition.Top
+            VerticalAnchor = FAVerticalPosition.Top
         };
 
-        var result = await OverlayDialog
+        var result = await FAOverlayDialog
             .ShowCustomAsync<NewMinecraftFolder, NewMinecraftFolderViewModel, MinecraftFolderEntry>(
                 new NewMinecraftFolderViewModel(Data.ConfigEntry.MinecraftFolders.Select(x
                     => x.FolderPath).ToList()), this.TryGetHostId(), options);
@@ -117,15 +118,15 @@ public abstract partial class InstanceListPageBase : Dsc, ITioTabPage
 
     private async void OnCreateInstanceRequested(object? sender, RoutedEventArgs e)
     {
-        var options = new OverlayDialogOptions
+        var options = new FAOverlayDialogOptions
         {
-            Buttons = DialogButton.None,
+            Buttons = FADialogButton.None,
             CanLightDismiss = false,
             CanDragMove = true,
             CanResize = false,
             IsCloseButtonVisible = false
         };
-        await OverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
+        await FAOverlayDialog.ShowCustomAsync<CreateInstanceDialog, CreateInstanceDialogViewModel, bool>(
             new CreateInstanceDialogViewModel(), this.TryGetHostId(), options);
     }
 

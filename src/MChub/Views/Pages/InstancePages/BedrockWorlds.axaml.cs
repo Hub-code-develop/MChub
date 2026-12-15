@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -144,7 +145,7 @@ public partial class BedrockWorlds : UserControl, INotifyPropertyChanged, IDispo
         if ((sender as Control)?.Tag is not BedrockWorldItem item || !Directory.Exists(item.Info.FolderPath))
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -152,17 +153,17 @@ public partial class BedrockWorlds : UserControl, INotifyPropertyChanged, IDispo
                     item.DisplayName),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.saves_deleteSaveTitle.CurrentValue(),
-                Mode = DialogMode.Error,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-        if (result != DialogResult.Yes) return;
+        if (result != FADialogResult.Yes) return;
 
         try
         {

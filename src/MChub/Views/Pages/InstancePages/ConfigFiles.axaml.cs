@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -471,13 +472,13 @@ public partial class ConfigFiles : UserControl, IDisposable, INotifyPropertyChan
 
     private async Task<UnsavedFilesAction> ConfirmUnsavedAsync(string message)
     {
-        return await OverlayDialog.ShowCustomAsync<UnsavedFilesDialog, UnsavedFilesDialogViewModel, UnsavedFilesAction>(
+        return await FAOverlayDialog.ShowCustomAsync<UnsavedFilesDialog, UnsavedFilesDialogViewModel, UnsavedFilesAction>(
             new UnsavedFilesDialogViewModel(message),
             this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Mode = DialogMode.None,
-                Buttons = DialogButton.None,
+                Mode = FADialogMode.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = false
@@ -486,15 +487,15 @@ public partial class ConfigFiles : UserControl, IDisposable, INotifyPropertyChan
 
     private async Task ShowErrorAsync(string message)
     {
-        await OverlayDialog.ShowStandardAsync(
+        await FAOverlayDialog.ShowStandardAsync(
             new TextBlock { Margin = new Thickness(24), Text = message, TextWrapping = TextWrapping.Wrap },
             null,
             this.TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.configFiles_title.CurrentValue(),
-                Mode = DialogMode.Error,
-                Buttons = DialogButton.OK,
+                Mode = FADialogMode.Error,
+                Buttons = FADialogButton.OK,
                 CanLightDismiss = false
             });
     }

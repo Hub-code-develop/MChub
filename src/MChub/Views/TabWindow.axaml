@@ -290,7 +290,7 @@
                         </CompositePageTransition>
                     </TransitioningContentControl.PageTransition>
                 </TransitioningContentControl>
-                <tio:OverlayDialogHost
+                <fa:FAOverlayDialogHost
                     HostId="{Binding HostId}"
                     IsTopLevel="True"
                     OverlayMaskBrush="{DynamicResource TranslucentMaskBrush}" />

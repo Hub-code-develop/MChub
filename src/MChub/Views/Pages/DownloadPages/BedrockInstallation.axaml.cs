@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
 using Avalonia.Controls;
@@ -42,12 +43,12 @@ public partial class BedrockInstallation : UserControl
             return;
         }
 
-        var result = await OverlayDialog.ShowCustomAsync<BedrockInstallDialog, BedrockInstallDialogViewModel,
+        var result = await FAOverlayDialog.ShowCustomAsync<BedrockInstallDialog, BedrockInstallDialogViewModel,
             BedrockInstallDialogResult>(new BedrockInstallDialogViewModel(version, folders,
                 _viewModel.GetPreferredInstallFolder(folders), _viewModel), this.GetTopLevel().TryGetHostId(),
-            new OverlayDialogOptions
+            new FAOverlayDialogOptions
             {
-                Buttons = DialogButton.None,
+                Buttons = FADialogButton.None,
                 CanLightDismiss = false,
                 CanResize = false,
                 IsCloseButtonVisible = false

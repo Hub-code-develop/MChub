@@ -1,4 +1,5 @@
-using TioDialogResult = TioUi.Common.DialogResult;
+using FluentAvalonia.UI.Controls;
+using TioDialogResult = FluentAvalonia.UI.Controls.FADialogResult;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -367,17 +368,17 @@ public partial class ResourcePacks : UserControl, INotifyPropertyChanged, IDispo
         if (GetItem(sender) is not { } item) return;
         if (item.Info.IsBedrock)
         {
-            await OverlayDialog.ShowStandardAsync(new TextBlock
+            await FAOverlayDialog.ShowStandardAsync(new TextBlock
                 {
                     Margin = new Thickness(24),
                     Text = item.DetailsText,
                     TextWrapping = TextWrapping.Wrap
                 }, null, this.TryGetHostId(),
-                new OverlayDialogOptions
+                new FAOverlayDialogOptions
                 {
                     Title = string.Format(CommonLanguageManager.Instance.resourceList_packDetailsTitle.CurrentValue(),
                         PackName),
-                    Buttons = DialogButton.OK, CanResize = false
+                    Buttons = FADialogButton.OK, CanResize = false
                 });
             return;
         }
@@ -410,14 +411,14 @@ public partial class ResourcePacks : UserControl, INotifyPropertyChanged, IDispo
 
     private async Task<TioDialogResult> ConfirmDeleteAsync(string message)
     {
-        return await OverlayDialog.ShowStandardAsync(new TextBlock
+        return await FAOverlayDialog.ShowStandardAsync(new TextBlock
         {
             Margin = new Thickness(24), Text = message, TextWrapping = TextWrapping.Wrap
-        }, null, this.TryGetHostId(), new OverlayDialogOptions
+        }, null, this.TryGetHostId(), new FAOverlayDialogOptions
         {
             Title = string.Format(CommonLanguageManager.Instance.resourceList_deletePackTitle.CurrentValue(), PackName),
-            Mode = DialogMode.Error,
-            Buttons = DialogButton.YesNo, OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
+            Mode = FADialogMode.Error,
+            Buttons = FADialogButton.YesNo, OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
             OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
             CanLightDismiss = false, CanResize = false
         });

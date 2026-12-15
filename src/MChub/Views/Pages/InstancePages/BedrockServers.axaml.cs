@@ -1,3 +1,4 @@
+using FluentAvalonia.UI.Controls;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Avalonia;
@@ -340,7 +341,7 @@ public partial class BedrockServers : UserControl, INotifyPropertyChanged, IDisp
         if (topLevel == null)
             return;
 
-        var result = await OverlayDialog.ShowStandardAsync(
+        var result = await FAOverlayDialog.ShowStandardAsync(
             new TextBlock
             {
                 Margin = new Thickness(24),
@@ -348,17 +349,17 @@ public partial class BedrockServers : UserControl, INotifyPropertyChanged, IDisp
                     item.Name),
                 TextWrapping = TextWrapping.Wrap
             },
-            null, this.TryGetHostId(), new OverlayDialogOptions
+            null, this.TryGetHostId(), new FAOverlayDialogOptions
             {
                 Title = CommonLanguageManager.Instance.bedrockServers_deleteServer.CurrentValue(),
-                Mode = DialogMode.Error,
-                Buttons = DialogButton.YesNo,
+                Mode = FADialogMode.Error,
+                Buttons = FADialogButton.YesNo,
                 OverrideYesButtonText = CommonLanguageManager.Instance.dashboard_delete.CurrentValue(),
                 OverrideNoButtonText = CommonLanguageManager.Instance.common_cancel.CurrentValue(),
                 CanLightDismiss = false,
                 CanResize = false
             });
-        if (result != DialogResult.Yes)
+        if (result != FADialogResult.Yes)
             return;
 
         if (BedrockServerManager.Remove(config, GetSelectedUserId(), item.Entry.LineIndex))
