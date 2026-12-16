@@ -408,10 +408,10 @@ public partial class TabWindow : TioTabWindowBase
             or TioUi.Controls.AutoCompleteBox)
             return;
 
-        var options = new DialogOptions
+        var options = new FADialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             StyleClass = "undrag",
@@ -424,7 +424,7 @@ public partial class TabWindow : TioTabWindowBase
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        _ = Dialog.ShowCustomAsync<AggregatedSearchDialog, AggregatedSearchDialogViewModel, object>(
+        _ = FAOverlayDialogBase.ShowCustomAsync<AggregatedSearchDialog, AggregatedSearchDialogViewModel, object>(
             new AggregatedSearchDialogViewModel(this), options: options, owner: this);
     }
 

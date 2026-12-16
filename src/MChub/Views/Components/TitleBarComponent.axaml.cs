@@ -108,11 +108,11 @@ public partial class TitleBarComponent : Grid
     private void OpenTasks(object? sender, RoutedEventArgs e)
     {
         var hostId = Root.TryGetHostId();
-        _ = OverlayDrawer.ShowStandardAsync(new TaskDrawerView(), null, hostId, new DrawerOptions
+        _ = FAOverlayDrawer.ShowStandardAsync(new TaskDrawerView(), null, hostId, new FADrawerOptions
         {
             Title = CommonLanguageManager.Instance.titleBar_tasks.CurrentValue(),
             TitleCommand = new RelayCommand(OpenTaskTab),
-            Buttons = DialogButton.None,
+            Buttons = FADialogButton.None,
             MinWidth = 500,
             CanResize = false
         });
@@ -209,10 +209,10 @@ public partial class TitleBarComponent : Grid
 
     private void OpenSearch(object? sender, RoutedEventArgs e)
     {
-        var options = new DialogOptions
+        var options = new FADialogOptions
         {
-            Mode = DialogMode.None,
-            Buttons = DialogButton.None,
+            Mode = FADialogMode.None,
+            Buttons = FADialogButton.None,
             CanDragMove = true,
             IsCloseButtonVisible = false,
             StyleClass = "undrag",
@@ -225,7 +225,7 @@ public partial class TitleBarComponent : Grid
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        _ = Dialog.ShowCustomAsync<AggregatedSearchDialog, AggregatedSearchDialogViewModel, object>(
+        _ = FAOverlayDialogBase.ShowCustomAsync<AggregatedSearchDialog, AggregatedSearchDialogViewModel, object>(
             new AggregatedSearchDialogViewModel((Root.GetTopLevel() as TioTabWindowBase)!), options: options,
             owner: (Root.GetTopLevel() as TioTabWindowBase)!);
     }
