@@ -8,6 +8,7 @@ using MChub.Core.Const;
 using MChub.Core.Minecraft.Classes;
 using MChub.Core.Module.Initialize;
 using MChub.Core.Services;
+using MChub.Localization;
 using MChub.Module;
 
 namespace MChub.Views;
@@ -66,9 +67,22 @@ public partial class LoginWindow : FAAppWindow
     {
         SetBusy("正在获取登录验证码…");
 
+        // 构建期未配置微软客户端 ID —— 此版本不支持微软登录,给出明确提示。
+        if (!CredentialsService.HasMicrosoftClientId)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                StatusText.Text = "登录失败。";
+                ErrorText.Text = CommonLanguageManager.Instance.account_microsoftNotConfigured.CurrentValue();
+                ErrorText.IsVisible = true;
+                RetryButton.IsVisible = false;
+            });
+            return;
+        }
+
         try
         {
-            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId);
+            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId!);
 
             var token = await authenticator.DeviceFlowAuthAsync(deviceCode =>
             {

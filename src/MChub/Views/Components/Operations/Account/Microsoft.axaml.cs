@@ -79,9 +79,18 @@ public partial class MicrosoftAccountViewModel : ObservableObject, IDialogContex
 
     public async Task Auth()
     {
+        // 该构建未注入微软客户端 ID —— 微软登录不可用,直接给出明确提示,
+        // 不要把它伪装成网络错误,也不要把原始 ArgumentNullException 堆栈抛给用户界面。
+        if (!CredentialsService.HasMicrosoftClientId)
+        {
+            IsError = true;
+            Error = CommonLanguageManager.Instance.account_microsoftNotConfigured.CurrentValue();
+            return;
+        }
+
         try
         {
-            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId);
+            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId!);
             var oAuth2Token = await authenticator.DeviceFlowAuthAsync(deviceCode =>
             {
                 IsReady = true;

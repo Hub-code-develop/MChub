@@ -118,7 +118,7 @@
   },
   "microsoft": {
     "title": "验证微软账户",
-    "errorMessage": "出现错误! 请检查网络连接。",
+    "errorMessage": "验证失败。",
     "errorInfoPrefix": "错误信息: ",
     "cancelButton": "取消",
     "retryButton": "重试",

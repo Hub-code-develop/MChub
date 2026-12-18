@@ -36,6 +36,14 @@
         <AssemblyMetadata Include="MChub.MicrosoftClientId" Value="$(MicrosoftClientId)"/>
     </ItemGroup>
 
+    <!-- 缺凭据不再是静默跳过：构建期明确警告，避免产出「微软登录必然崩」的空壳包。
+         置空 key 仍是受支持的用法（见 SECURITY.md），所以这里只是 Warning，不阻断构建。 -->
+    <Target Name="WarnMissingBuildCredentials" BeforeTargets="Build">
+        <Warning Condition="'$(MicrosoftClientId)' == ''" Text="[MChub] MICROSOFT_CLIENT_ID 未设置：本构建的微软/Xbox 登录不可用。CI 请检查 secret 注入，本地构建请设置该环境变量。" />
+        <Warning Condition="'$(LittleSkinClientId)' == ''" Text="[MChub] LITTLESKIN_CLIENT_ID 未设置：本构建的 LittleSkin 皮肤同步不可用。" />
+        <Warning Condition="'$(CurseForgeApiKey)' == ''" Text="[MChub] CURSEFORGE_API_KEY 未设置：本构建的 CurseForge 搜索/下载不可用。" />
+    </Target>
+
     <ItemGroup Condition="'$(GravityConeUptimeApiKey)' != ''">
         <AssemblyMetadata Include="MChub.GravityConeUptimeApiKey" Value="$(GravityConeUptimeApiKey)"/>
     </ItemGroup>

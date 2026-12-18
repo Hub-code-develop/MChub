@@ -27,8 +27,13 @@ public static class CredentialsService
     public static string? GravityConeUptimeApiKey =>
         GetValue(GravityConeUptimeApiKeyMetadataKey, GravityConeUptimeApiKeyEnvironmentVariable);
 
-    public static string MicrosoftClientId =>
+    // 构建期未注入 MICROSOFT_CLIENT_ID 时为 null,微软登录在此构建中不可用。
+    // 声明为 string? 以强制所有调用点判空,避免把 null 传进 MicrosoftAuthenticator
+    // 后在 OAuth 深处抛 ArgumentNullException,再被 UI 误报成「网络错误」。
+    public static string? MicrosoftClientId =>
         GetValue(MicrosoftClientIdMetadataKey, MicrosoftClientIdEnvironmentVariable);
+
+    public static bool HasMicrosoftClientId => !string.IsNullOrWhiteSpace(MicrosoftClientId);
 
     public static string? TelemetryApiKey => GetValue(TelemetryApiKeyMetadataKey, TelemetryApiKeyEnvironmentVariable);
 

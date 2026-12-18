@@ -118,7 +118,7 @@
   },
   "microsoft": {
     "title": "Verify Microsoft Account",
-    "errorMessage": "Something went wrong! Please check your network connection.",
+    "errorMessage": "Verification failed.",
     "errorInfoPrefix": "Error info: ",
     "cancelButton": "Cancel",
     "retryButton": "Retry",

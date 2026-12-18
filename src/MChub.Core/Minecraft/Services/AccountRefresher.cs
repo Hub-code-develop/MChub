@@ -19,9 +19,16 @@ public static class AccountRefresher
 
         try
         {
+            // 构建期未配置微软客户端 ID —— 无法刷新,静默跳过(账号保持原样)。
+            if (!CredentialsService.HasMicrosoftClientId)
+            {
+                Logger.Warning("跳过微软账号刷新：此构建未配置 MICROSOFT_CLIENT_ID。");
+                return null;
+            }
+
             Logger.Info(string.Format(LogLanguageManager.Instance.accountRefresher_microsoftRefreshStart.CurrentValue(), account.Name));
 
-            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId);
+            var authenticator = new MicrosoftAuthenticator(CredentialsService.MicrosoftClientId!);
             var authResult = await authenticator.RefreshAsync(new MicrosoftAccount(account.Name, (Guid)account.Uuid!,
                 account.AccessToken, account.RefreshToken, account.LastLoginTime));
 

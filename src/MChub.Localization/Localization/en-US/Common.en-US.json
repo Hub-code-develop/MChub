@@ -133,6 +133,7 @@
     "openVerificationPage": "Open the Microsoft verification page and enter the code below to link your Xbox account.",
     "loginComplete": "Login complete, fetching account information.",
     "openVerification": "Open the Microsoft account verification page and enter the verification code below.",
+    "microsoftNotConfigured": "Microsoft sign-in is not enabled in this build (no client ID was configured at build time). This is a launcher build configuration issue, not a network problem. Please use an official release, or ask the builder to configure MICROSOFT_CLIENT_ID.",
     "skinRenderFailed": "Skin render failed",
     "previewSkin": "Preview Skin",
     "changeSkin": "Change Skin",

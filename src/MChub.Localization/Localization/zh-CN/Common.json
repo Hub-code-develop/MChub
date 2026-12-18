@@ -133,6 +133,7 @@
     "openVerificationPage": "打开微软验证页面并输入下方代码，完成 Xbox 账户关联。",
     "loginComplete": "登录完成，正在获取账户信息。",
     "openVerification": "打开微软账户的验证页面，并输入下方的验证码。",
+    "microsoftNotConfigured": "此版本未启用微软登录（构建时未配置客户端 ID）。这是启动器构建配置问题，与网络无关。请使用官方发布版本，或联系构建者配置 MICROSOFT_CLIENT_ID。",
     "skinRenderFailed": "皮肤渲染失败",
     "previewSkin": "预览皮肤",
     "changeSkin": "更换皮肤",
