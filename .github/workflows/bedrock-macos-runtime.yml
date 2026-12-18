@@ -265,9 +265,10 @@ jobs:
           export HOMEBREW_NO_INSTALL_UPGRADE=1
           export HOMEBREW_NO_AUTO_UPDATE=1
           brew install --quiet llvm@15
-          python3 -m pip install --quiet --user meson ninja
-          echo "$(python3 -m site --user-base)/bin" >> "$GITHUB_PATH"
-          export PATH="$(python3 -m site --user-base)/bin:$PATH"
+          # runner 的 Python 是 PEP 668 外部管理环境,pip 直接装会被拒;用 venv 隔离。
+          python3 -m venv "$RUNNER_TEMP/dxmt-venv"
+          source "$RUNNER_TEMP/dxmt-venv/bin/activate"
+          pip install --quiet meson ninja
           meson --version && ninja --version
           bash scripts/mcbe-macos/build-dxmt.sh
         env:
