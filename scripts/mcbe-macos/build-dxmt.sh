@@ -22,6 +22,10 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKDIR="${WORKDIR:-$REPO_ROOT/.work}"
 DXMT_VERSION="${DXMT_VERSION:-0.81}"
 WINE_INSTALL="${WINE_INSTALL:-$REPO_ROOT/artifacts/runtime/wine}"
+# DXMT 的 meson 对相对 wine_install_path 会按「源码目录」解析(见 winemetal/meson.build),
+# 而调用方传的是相对 repo root 的 artifacts/runtime/wine —— 必须转成绝对路径,
+# 否则 meson 会去 .work/dxmt/artifacts/... 找 libwinecrt0.a 并报 "not found"。
+case "$WINE_INSTALL" in /*) ;; *) WINE_INSTALL="$REPO_ROOT/$WINE_INSTALL" ;; esac
 OUT="${OUT:-$REPO_ROOT/artifacts/runtime/render/dxmt}"
 SRC="$WORKDIR/dxmt"
 BUILD="$SRC/build64"
