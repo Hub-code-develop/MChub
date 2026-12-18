@@ -51,6 +51,9 @@ git clone --quiet --depth 1 --branch "v$DXMT_VERSION" --recurse-submodules \
 echo "HEAD: $(git -C "$SRC" rev-parse HEAD)"
 
 # airconv 的 meson 固定从 <dxmt>/toolchains/llvm 取 LLVM 头文件与静态库。
+# 上游 DXMT v0.81 的仓库里不一定带 toolchains/ 目录(浅克隆下更常见缺失),
+# ln -sfn 的目标父目录不存在会直接报 "No such file or directory",先建好。
+mkdir -p "$SRC/toolchains"
 ln -sfn "$LLVM_PATH" "$SRC/toolchains/llvm"
 
 log "配置(交叉编译 win64,链接本仓库 Wine 的 winecrt0/ntdll/dbghelp)"
