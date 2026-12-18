@@ -256,7 +256,19 @@ jobs:
       - name: 构建 DXMT(匹配本运行时 Wine ABI)
         if: steps.dxmt-cache.outputs.cache-hit != 'true'
         run: |
-          brew install --quiet llvm@15 meson ninja
+          # macOS Intel 是 Homebrew Tier 3,不再提供 bottle。此前 `brew install meson ninja`
+          # 会连带把 readline/sqlite/python 升级到只有源码包的新版本,去 ftp.gnu.org 下载
+          # 补丁时稳定超时(CI 实测),导致整个 DXMT 构建失败。
+          # 对策:
+          #   1) 禁止 brew 升级任何已有 formula,只装 llvm@15(bottle 可正常下载);
+          #   2) meson/ninja 是纯 Python 工具,改用 pip 安装,完全绕开 brew 依赖链。
+          export HOMEBREW_NO_INSTALL_UPGRADE=1
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          brew install --quiet llvm@15
+          python3 -m pip install --quiet --user meson ninja
+          echo "$(python3 -m site --user-base)/bin" >> "$GITHUB_PATH"
+          export PATH="$(python3 -m site --user-base)/bin:$PATH"
+          meson --version && ninja --version
           bash scripts/mcbe-macos/build-dxmt.sh
         env:
           WINE_INSTALL: artifacts/runtime/wine
