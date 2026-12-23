@@ -545,8 +545,14 @@ public static class MinecraftLaunchService
                     string.IsNullOrWhiteSpace(account.ClientToken) ||
                     string.IsNullOrWhiteSpace(account.YggdrasilServerUrl))
                     throw new InvalidOperationException(CommonLanguageManager.Instance.launch_yggdrasilIncomplete.CurrentValue());
-                return new YggdrasilAccount(account.Name, account.Uuid.Value, account.AccessToken,
-                    account.YggdrasilServerUrl, account.ClientToken) { MetaData = account.MetaData };
+                // 外置登录 token 会过期;启动前必须刷新,否则 authlib-injector 代理到认证服务器
+                // 会返回 Invalid access token,客户端拿不到合法 profile,服务器判定「非法会话」。
+                var refreshedYggdrasil = await AccountRefresher.RefreshYggdrasilAccessToken(account)
+                    ?? throw new InvalidOperationException(CommonLanguageManager.Instance.launch_yggdrasilRefreshFailed.CurrentValue());
+                options.AccountRefreshed?.Invoke(account, refreshedYggdrasil);
+                return new YggdrasilAccount(refreshedYggdrasil.Name, refreshedYggdrasil.Uuid!.Value,
+                    refreshedYggdrasil.AccessToken!, refreshedYggdrasil.YggdrasilServerUrl!,
+                    refreshedYggdrasil.ClientToken!) { MetaData = refreshedYggdrasil.MetaData };
             case AccountType.Microsoft:
                 var refreshed = await AccountRefresher.RefreshMicrosoft(account)
                                 ?? throw new InvalidOperationException(CommonLanguageManager.Instance.launch_microsoftRefreshFailed.CurrentValue());

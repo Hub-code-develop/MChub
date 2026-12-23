@@ -55,6 +55,59 @@ public static class AccountRefresher
         }
     }
 
+    /// <summary>
+    /// 启动游戏前刷新单个外置登录账号的访问令牌。
+    /// 外置登录(Yggdrasil)的 accessToken 有有效期,过期后 authlib-injector 代理到认证服务器
+    /// 会返回 "Invalid access token",客户端 fetchProperties 失败,服务器就会判定为「非法客户端/非法会话」。
+    /// 故启动前必须像微软账号一样先刷新,不能把配置里存的旧 token 原样传给游戏。
+    /// 刷新失败(token 已被彻底作废)时返回 null,由调用方提示用户重新登录。
+    /// </summary>
+    public static async Task<MinecraftAccount?> RefreshYggdrasilAccessToken(MinecraftAccount account)
+    {
+        if (account.AccountType != AccountType.Yggdrasil ||
+            string.IsNullOrWhiteSpace(account.YggdrasilServerUrl) ||
+            string.IsNullOrWhiteSpace(account.AccessToken) ||
+            string.IsNullOrWhiteSpace(account.ClientToken) ||
+            !account.Uuid.HasValue)
+            return null;
+
+        try
+        {
+            var authenticator = new YggdrasilAuthenticator(account.YggdrasilServerUrl);
+            var refreshed = await authenticator.RefreshAsync(new Iridium.Models.Authentication.YggdrasilAccount(
+                account.Name, account.Uuid.Value, account.AccessToken,
+                account.YggdrasilServerUrl, account.ClientToken));
+
+            var updated = new MinecraftAccount(AccountType.Yggdrasil)
+            {
+                CreateAt = account.CreateAt,
+                LastLoginTime = account.LastLoginTime,
+                LastRefreshTime = DateTime.Now,
+                AccessToken = refreshed.AccessToken,
+                ClientToken = refreshed.ClientToken,
+                Uuid = refreshed.Uuid,
+                Name = refreshed.Name,
+                YggdrasilServerUrl = account.YggdrasilServerUrl,
+                Skin = account.Skin ?? MinecraftAccount.SteveSkin,
+                AccountNote = account.AccountNote,
+                ServerNote = account.ServerNote,
+                MetaData = account.MetaData,
+                Email = account.Email,
+                Password = account.Password
+            };
+
+            Logger.Info(string.Format(LogLanguageManager.Instance.accountRefresher_yggdrasilLoginComplete.CurrentValue(),
+                updated.Name, 1, 0, 0));
+            return updated;
+        }
+        catch (Exception e)
+        {
+            Logger.Error(string.Format(LogLanguageManager.Instance.accountRefresher_yggdrasilLoginFailed.CurrentValue(),
+                account.Name, e));
+            return null;
+        }
+    }
+
     public static async Task<YggdrasilRefreshResult?> RefreshYggdrasil(
         MinecraftAccount account,
         IEnumerable<MinecraftAccount> allAccounts)
