@@ -269,7 +269,10 @@ jobs:
     uses: ./.github/workflows/bedrock-macos-runtime.yml
 
   mac-dmg:
-    runs-on: macos-latest
+    # macos-latest 现指向 macos-26-arm64,高负载时 job 排队 15min 仍分不到 runner 就被取消
+    # (steps=0, 2026-12-23 连续两次)。改用同为 arm64 的 macos-15,容量池与 26 独立,
+    # 保持与「官方 SDK 10.0.400 + arm64」已验证构建链一致。
+    runs-on: macos-15
     needs: [prepare, bedrock-macos-runtime]
     env:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
