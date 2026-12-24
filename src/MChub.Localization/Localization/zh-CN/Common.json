@@ -564,6 +564,7 @@
     "accountNoPlayerName": "所选账户没有有效的玩家名。",
     "yggdrasilIncomplete": "外置登录账户信息不完整，请重新登录。",
     "microsoftRefreshFailed": "微软账户令牌刷新失败，请重新登录。",
+    "microsoftNotConfigured": "此构建未配置微软登录凭据（MICROSOFT_CLIENT_ID），微软账户不可用。请改用 CI 构建或检查仓库 Secret 注入。",
     "yggdrasilRefreshFailed": "外置登录令牌已失效且无法自动刷新，请重新登录该账户（否则服务器会判定为非法会话）。",
     "microsoftMissingInfo": "微软账户刷新后缺少必要的验证信息。",
     "unsupportedAccountType": "不支持的账户类型。",

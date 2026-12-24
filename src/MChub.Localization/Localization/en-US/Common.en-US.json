@@ -564,6 +564,7 @@
     "accountNoPlayerName": "The selected account has no valid player name.",
     "yggdrasilIncomplete": "The external login account information is incomplete. Please sign in again.",
     "microsoftRefreshFailed": "Microsoft account token refresh failed. Please sign in again.",
+    "microsoftNotConfigured": "This build has no Microsoft login credentials (MICROSOFT_CLIENT_ID). Microsoft accounts are unavailable; please use a CI build or check repository secret injection.",
     "yggdrasilRefreshFailed": "The external login token has expired and cannot be refreshed automatically. Please sign in again (otherwise servers will reject the session as invalid).",
     "microsoftMissingInfo": "The Microsoft account is missing required verification information after refresh.",
     "unsupportedAccountType": "Unsupported account type.",

@@ -55,6 +55,8 @@ jobs:
     env:
       PRE_MC_KEY: ${{ secrets.PRE_MC_KEY }}
       REL_MC_KEY: ${{ secrets.REL_MC_KEY }}
+      # PR（尤其 fork）无法读取仓库 secret，显式允许构建无微软登录的 PR 验证包
+      AllowMissingBuildCredentials: 'true'
     steps:
       # 基座库 CodeHub-FluentUI 发布在 GitHub Packages。该源即使包是公开的也要求认证
       # （实测匿名请求服务索引与包下载均 401），所以每个会还原的作业都要先配好凭据。
@@ -105,6 +107,8 @@ jobs:
     env:
       PRE_MC_KEY: ${{ secrets.PRE_MC_KEY }}
       REL_MC_KEY: ${{ secrets.REL_MC_KEY }}
+      # PR（尤其 fork）无法读取仓库 secret，显式允许构建无微软登录的 PR 验证包
+      AllowMissingBuildCredentials: 'true'
     steps:
       # 基座库 CodeHub-FluentUI 发布在 GitHub Packages。该源即使包是公开的也要求认证
       # （实测匿名请求服务索引与包下载均 401），所以每个会还原的作业都要先配好凭据。

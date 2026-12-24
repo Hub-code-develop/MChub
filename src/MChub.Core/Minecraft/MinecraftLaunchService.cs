@@ -24,6 +24,7 @@ using MChub.Core.Minecraft.Graphics;
 using MChub.Core.Minecraft.Instance.Java;
 using MChub.Core.Minecraft.Services;
 using MChub.Core.Module.Multiplayer;
+using MChub.Core.Services;
 using MChub.Core.Services.SystemResources;
 using MChub.Localization;
 using Tio.Avalonia.Standard.Modules.DiskIO;
@@ -554,6 +555,10 @@ public static class MinecraftLaunchService
                     refreshedYggdrasil.AccessToken!, refreshedYggdrasil.YggdrasilServerUrl!,
                     refreshedYggdrasil.ClientToken!) { MetaData = refreshedYggdrasil.MetaData };
             case AccountType.Microsoft:
+                // 构建期未注入 MICROSOFT_CLIENT_ID 时，RefreshMicrosoft 只会静默返回 null，
+                // 原先会误报「令牌刷新失败，请重新登录」；这里直接给出根因提示。
+                if (!CredentialsService.HasMicrosoftClientId)
+                    throw new InvalidOperationException(CommonLanguageManager.Instance.launch_microsoftNotConfigured.CurrentValue());
                 var refreshed = await AccountRefresher.RefreshMicrosoft(account)
                                 ?? throw new InvalidOperationException(CommonLanguageManager.Instance.launch_microsoftRefreshFailed.CurrentValue());
                 options.AccountRefreshed?.Invoke(account, refreshed);

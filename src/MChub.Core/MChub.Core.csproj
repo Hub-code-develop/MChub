@@ -36,10 +36,14 @@
         <AssemblyMetadata Include="MChub.MicrosoftClientId" Value="$(MicrosoftClientId)"/>
     </ItemGroup>
 
-    <!-- 缺凭据不再是静默跳过：构建期明确警告，避免产出「微软登录必然崩」的空壳包。
-         置空 key 仍是受支持的用法（见 SECURITY.md），所以这里只是 Warning，不阻断构建。 -->
-    <Target Name="WarnMissingBuildCredentials" BeforeTargets="Build">
-        <Warning Condition="'$(MicrosoftClientId)' == ''" Text="[MChub] MICROSOFT_CLIENT_ID 未设置：本构建的微软/Xbox 登录不可用。CI 请检查 secret 注入，本地构建请设置该环境变量。" />
+    <!-- 缺凭据不再是静默跳过：发布构建缺少 MICROSOFT_CLIENT_ID 直接失败，
+         从源头杜绝产出「微软登录不可用」的空壳包被误装/误发。
+         上游/PR/Fork 可显式传 /p:AllowMissingBuildCredentials=true 或置空 key（见 SECURITY.md）以放行。 -->
+    <Target Name="EnsureBuildCredentials" BeforeTargets="Build">
+        <Error Condition="'$(MicrosoftClientId)' == '' and '$(AllowMissingBuildCredentials)' != 'true'"
+               Text="[MChub] MICROSOFT_CLIENT_ID 未设置：拒绝产出微软登录不可用的构建。CI 请检查 secrets.MICROSOFT_CLIENT_ID 注入；若确实要构建无微软登录的发行版，请显式传 /p:AllowMissingBuildCredentials=true。" />
+        <Warning Condition="'$(MicrosoftClientId)' == '' and '$(AllowMissingBuildCredentials)' == 'true'"
+                 Text="[MChub] MICROSOFT_CLIENT_ID 未设置（已显式允许）：本构建的微软/Xbox 登录不可用。" />
         <Warning Condition="'$(LittleSkinClientId)' == ''" Text="[MChub] LITTLESKIN_CLIENT_ID 未设置：本构建的 LittleSkin 皮肤同步不可用。" />
         <Warning Condition="'$(CurseForgeApiKey)' == ''" Text="[MChub] CURSEFORGE_API_KEY 未设置：本构建的 CurseForge 搜索/下载不可用。" />
     </Target>
