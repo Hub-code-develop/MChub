@@ -1086,15 +1086,25 @@ public static class MinecraftLaunchService
         if (options.EnableBedrockAccountInjection && options.BedrockAccount is { } bedrockAccount)
         {
             context.SetRunning(CommonLanguageManager.Instance.launch_refreshingBedrockAccount.CurrentValue());
-            var refreshedAccount = await new BedrockAuthenticationService().RefreshAsync(bedrockAccount,
-                context.CancellationToken);
-            refreshedAccount.LastLoginTime = DateTime.Now;
-            options.BedrockAccountRefreshed?.Invoke(bedrockAccount, refreshedAccount);
-            placeholders["{player_name}"] = refreshedAccount.Gamertag;
-            placeholders["{player_uuid}"] = refreshedAccount.Xuid;
-            placeholders["{account_type}"] = "bedrock";
-            authentication = new BedrockAuthentication(refreshedAccount.Gamertag, refreshedAccount.Xuid,
-                refreshedAccount.AccessToken, refreshedAccount.RefreshToken, refreshedAccount.ExpiresAt);
+            // 基岩版支持「游戏启动后自行登录」：账户注入是可选增强。
+            // 令牌过期或刷新失败时不阻断启动，降级为不注入，让游戏内 Microsoft 登录接管。
+            try
+            {
+                var refreshedAccount = await new BedrockAuthenticationService().RefreshAsync(bedrockAccount,
+                    context.CancellationToken);
+                refreshedAccount.LastLoginTime = DateTime.Now;
+                options.BedrockAccountRefreshed?.Invoke(bedrockAccount, refreshedAccount);
+                placeholders["{player_name}"] = refreshedAccount.Gamertag;
+                placeholders["{player_uuid}"] = refreshedAccount.Xuid;
+                placeholders["{account_type}"] = "bedrock";
+                authentication = new BedrockAuthentication(refreshedAccount.Gamertag, refreshedAccount.Xuid,
+                    refreshedAccount.AccessToken, refreshedAccount.RefreshToken, refreshedAccount.ExpiresAt);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Logger.Warning($"[MinecraftLaunch] Bedrock account refresh failed, falling back to in-game sign-in: {exception.Message}");
+                authentication = null;
+            }
         }
 
         await RunBeforeLaunchCommandAsync(context, topLevel, options, placeholders);

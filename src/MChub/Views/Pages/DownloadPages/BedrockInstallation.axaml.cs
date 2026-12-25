@@ -119,6 +119,7 @@ public partial class BedrockInstallationViewModel : ObservableObject, IDisposabl
         if (BedrockInstallationService.DefaultInstaller is not { } installer)
         {
             IsLoading = false;
+            StatusText = CommonLanguageManager.Instance.bedrock_installerUnavailable.CurrentValue();
             UpdateInstallState();
             return;
         }
@@ -330,7 +331,7 @@ public partial class BedrockInstallationViewModel : ObservableObject, IDisposabl
     private void UpdateInstallState()
     {
         if (BedrockInstallationService.DefaultInstaller is null)
-            StatusText = CommonLanguageManager.Instance.bedrock_windowsOnly.CurrentValue();
+            StatusText = CommonLanguageManager.Instance.bedrock_installerUnavailable.CurrentValue();
         else if (GetTraditionalInstallFolders().Count == 0)
             StatusText = CommonLanguageManager.Instance.minecraft_addMChubFolderFirst.CurrentValue();
         else if (!IsLoading && !IsInstalling && _allVersions.Count == 0)

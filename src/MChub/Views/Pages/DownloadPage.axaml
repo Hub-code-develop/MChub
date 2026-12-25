@@ -155,8 +155,7 @@ xmlns:fa="using:FluentAvalonia.UI.Controls"     d:DesignHeight="450"
                     <fa:FANavMenuItem
                         Command="{Binding NavigateTypeCommand}"
                         CommandParameter="{x:Type downloadPages:BedrockInstallation}"
-                        Header="{Translate {x:Static loc:PagesLanguageManager+Keys.downloadpage_GameClient}}"
-                        IsVisible="{Binding IsBedrockInstallationSupported}">
+                        Header="{Translate {x:Static loc:PagesLanguageManager+Keys.downloadpage_GameClient}}">
                         <fa:FANavMenuItem.Icon>
                             <TextBlock
                                 FontFamily="{StaticResource IconFont}"

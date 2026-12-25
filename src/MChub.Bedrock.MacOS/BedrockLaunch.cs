@@ -55,9 +55,21 @@ public sealed class BedrockLaunch : IBedrockLaunch
         EnsureWinAppSdkBootstrapStub(runtime);
         EnsureDirect3DMetal(runtime);
         if (Authentication != null)
-            await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
+        {
+            // 令牌注入失败不阻断启动：降级为游戏内自行登录。
+            try
+            {
+                await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Log(BedrockLogLevel.Warning,
+                    string.Format(CommonLanguageManager.Instance.bedrockLaunch_macRefreshTokenFailed.CurrentValue(),
+                        exception.Message));
+            }
+        }
         else
-            Log(BedrockLogLevel.Warning, CommonLanguageManager.Instance.bedrockLaunch_macNoXboxAccountSkipped.CurrentValue());
+            Log(BedrockLogLevel.Information, CommonLanguageManager.Instance.bedrockLaunch_macNoXboxAccountSkipped.CurrentValue());
 
         await EnsureGameInputAsync(runtime, cancellationToken).ConfigureAwait(false);
         await EnsureGamePatchAsync(executablePath, cancellationToken).ConfigureAwait(false);

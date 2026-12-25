@@ -104,6 +104,30 @@ public static class AccountRefresher
         {
             Logger.Error(string.Format(LogLanguageManager.Instance.accountRefresher_yggdrasilLoginFailed.CurrentValue(),
                 account.Name, e));
+
+            // 令牌已被认证服务器彻底吊销时，若本地保存了站点凭据，则用账号密码完整重登一次，
+            // 避免每次启动都要求用户手动重新登录（刷新出来的新令牌会由启动流程写回配置）。
+            if (!string.IsNullOrWhiteSpace(account.Email) && !string.IsNullOrWhiteSpace(account.Password))
+            {
+                try
+                {
+                    var relogin = await RefreshYggdrasil(account, [account]);
+                    var matched = relogin?.Refreshed.FirstOrDefault(candidate => candidate.Uuid == account.Uuid)
+                                  ?? relogin?.Refreshed.FirstOrDefault();
+                    if (matched is not null)
+                    {
+                        Logger.Info(string.Format(LogLanguageManager.Instance.accountRefresher_yggdrasilLoginComplete.CurrentValue(),
+                            matched.Name, 1, 0, 0));
+                        return matched;
+                    }
+                }
+                catch (Exception reloginError)
+                {
+                    Logger.Error(string.Format(LogLanguageManager.Instance.accountRefresher_yggdrasilLoginFailed.CurrentValue(),
+                        account.Name, reloginError));
+                }
+            }
+
             return null;
         }
     }

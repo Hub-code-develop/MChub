@@ -42,14 +42,22 @@ public sealed class BedrockLaunch : IBedrockLaunch
         string? preauthDevice = null;
         if (Authentication != null)
         {
-            Log(BedrockLogLevel.Information, string.Format(LogLanguageManager.Instance.bedrockLaunch_preparingWineGdkPreauth.CurrentValue(), Authentication.Gamertag));
-            preauthDevice = await new XboxPreauthService(runtime.PrefixPath)
-                .PrepareAsync(Authentication, cancellationToken).ConfigureAwait(false);
-            await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
+            // 登录注入失败不阻断启动：降级为游戏内自行登录。
+            try
+            {
+                Log(BedrockLogLevel.Information, string.Format(LogLanguageManager.Instance.bedrockLaunch_preparingWineGdkPreauth.CurrentValue(), Authentication.Gamertag));
+                preauthDevice = await new XboxPreauthService(runtime.PrefixPath)
+                    .PrepareAsync(Authentication, cancellationToken).ConfigureAwait(false);
+                await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Log(BedrockLogLevel.Warning, string.Format(LogLanguageManager.Instance.bedrockLaunch_onlineLoginUnavailable.CurrentValue(), exception.Message));
+            }
         }
         else
         {
-            Log(BedrockLogLevel.Warning, LogLanguageManager.Instance.bedrockLaunch_noXboxAccountSkipped.CurrentValue());
+            Log(BedrockLogLevel.Information, LogLanguageManager.Instance.bedrockLaunch_noXboxAccountSkipped.CurrentValue());
         }
         await EnsureGameInputAsync(runtime, cancellationToken).ConfigureAwait(false);
         await EnsureGamePatchAsync(executablePath, cancellationToken).ConfigureAwait(false);

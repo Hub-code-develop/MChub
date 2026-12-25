@@ -224,7 +224,7 @@
     "readDependencyStateFailed": "Failed to read the Bedrock dependency state: {0}{1}{2}",
     "writeDependencyStateFailed": "Failed to write the Bedrock dependency state: {0}{1}{2}",
     "preparingWineGdkPreauth": "Preparing WineGDK pre-authentication for Xbox account {0}",
-    "noXboxAccountSkipped": "No Bedrock Xbox account received; skipping login injection. Enable Bedrock account injection and select an account",
+    "noXboxAccountSkipped": "Bedrock account injection is disabled; sign in from inside the game after launch",
     "launchingWithProton": "Launching GDK instance with Proton; runtime={0}, prefix={1}",
     "protonStarted": "Proton started, PID: {0}",
     "downloadingGamePatch": "Downloading the Bedrock window compatibility patch",

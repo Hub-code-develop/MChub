@@ -87,7 +87,7 @@ public sealed class LinuxBedrockRuntimeResolver
 
     public static void EnsureSupportedPlatform()
     {
-        if (!OperatingSystem.IsLinux() || RuntimeInformation.ProcessArchitecture != Architecture.X64)
+        if (!OperatingSystem.IsLinux())
             throw new PlatformNotSupportedException(
                 CommonLanguageManager.Instance.bedrockLaunch_linuxPlatformOnlyX64Gdk.CurrentValue());
     }

@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using Iridium.Models.Minecraft;
 using Iridium.Minecraft;
@@ -21,12 +20,8 @@ public class InstanceManager
 
     private InstanceManager()
     {
-        // macOS 上没有原生基岩版，但可通过 Wine 系运行时承载 Windows GDK 版（x64），
-        // 因此 arm64 主机同样启用基岩版实例目录。
-        if (OperatingSystem.IsWindows() ||
-            (OperatingSystem.IsLinux() && RuntimeInformation.ProcessArchitecture == Architecture.X64) ||
-            OperatingSystem.IsMacOS())
-            VersionFolders.Add("bedrock_versions");
+        // 三平台均支持基岩版：Windows 原生 UWP/GDK，macOS 与 Linux 通过内嵌或外部 Wine 系运行时承载 GDK 版。
+        VersionFolders.Add("bedrock_versions");
     }
 
     public static InstanceManager Instance

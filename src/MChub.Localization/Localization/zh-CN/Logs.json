@@ -224,7 +224,7 @@
     "readDependencyStateFailed": "读取基岩版依赖状态失败：{0}{1}{2}",
     "writeDependencyStateFailed": "写入基岩版依赖状态失败：{0}{1}{2}",
     "preparingWineGdkPreauth": "正在为 Xbox 账户 {0} 准备 WineGDK 预认证",
-    "noXboxAccountSkipped": "未收到基岩版 Xbox 账户，跳过登录注入；请启用基岩版账户注入并选择账户",
+    "noXboxAccountSkipped": "未启用基岩版账户注入，将由游戏启动后自行登录",
     "launchingWithProton": "使用 Proton 启动 GDK 实例；runtime={0}，prefix={1}",
     "protonStarted": "Proton 已启动，PID：{0}",
     "downloadingGamePatch": "正在下载基岩版窗口兼容补丁",
