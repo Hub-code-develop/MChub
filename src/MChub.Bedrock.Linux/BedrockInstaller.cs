@@ -229,7 +229,8 @@ public sealed class BedrockInstaller : IBedrockInstaller
                 PooledConnectionLifetime = TimeSpan.FromMinutes(5)
             };
             _downloadClient = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
-            _downloadClient.DefaultRequestHeaders.UserAgent.ParseAdd(BedrockNetworkConfiguration.UserAgent);
+            // assets*.xboxlive.cn 的 CDN 有 ua_acl.access 规则：任何非空 User-Agent 都会被 403 拒绝，
+            // 只有空 UA 才允许下载 msixvc 包。因此这里刻意不设置 DefaultRequestHeaders.UserAgent。
             _downloadClientConfigurationVersion = BedrockNetworkConfiguration.Version;
             Trace.TraceInformation(string.Format(LogLanguageManager.Instance.bedrockInstall_downloadClientCreated.CurrentValue(), (hasProxy ? proxyUri : null), !BedrockNetworkConfiguration.DisableSystemProxy));
             return _downloadClient;

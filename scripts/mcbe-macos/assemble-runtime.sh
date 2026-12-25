@@ -47,9 +47,9 @@ brew install --quiet freetype
 BREW="$(brew --prefix)"
 
 # Wine 的 unix 侧按 soname dlopen(win32u.so 里能看到确切名字)。把 dylib 及其
-# Homebrew 依赖一并收进 render/lib:WineEnvironment 会把它加进
-# DYLD_FALLBACK_LIBRARY_PATH,dyld 在构建机的绝对路径(/usr/local/...)失效后
-# 会按 basename 回退到这里,所以依赖的绝对 install name 不影响分发。
+# Homebrew 依赖一并收进 render/lib。注意 dyld 的 DYLD_FALLBACK_LIBRARY_PATH 只对
+# dlopen 传入的裸 soname 生效,不会把已加载 dylib 内部的绝对 install name
+# (/usr/local/opt/...) 按 basename 回退;因此收集后必须统一改写成 @loader_path。
 bundle_dylib() { # bundle_dylib <源 dylib>
   local src="$1"
   [ -f "$src" ] || return 1
@@ -65,13 +65,58 @@ bundle_dylib() { # bundle_dylib <源 dylib>
     fi
     while IFS= read -r dep; do
       case "$dep" in
-        "$BREW"/*) ;;
+        "$BREW"/*|@rpath/*)
+          local resolved=""
+          local depbase
+          depbase="$(basename "$dep")"
+          # 先按 @rpath 的常见落点找,再按 Homebrew Cellar/opt 找
+          for candidate in \
+              "$(dirname "$lib")/$depbase" \
+              "$BREW/lib/$depbase" \
+              "$BREW"/opt/*/lib/"$depbase"; do
+            if [ -f "$candidate" ]; then resolved="$candidate"; break; fi
+          done
+          [ -n "$resolved" ] || continue
+          [ -f "$RENDER_LIB/$depbase" ] && continue
+          queue+=("$resolved")
+          ;;
         *) continue ;;
       esac
-      [ -f "$dep" ] || continue
-      [ -f "$RENDER_LIB/$(basename "$dep")" ] && continue
-      queue+=("$dep")
     done < <(otool -L "$lib" | tail -n +2 | awk '{print $1}')
+  done
+}
+
+# 把 render/lib 内所有第三方 dylib 依赖改写为 @loader_path/<basename>,
+# 保证脱离构建机的 /usr/local/opt 或 @rpath 后仍能加载。
+relink_render_libs() {
+  local lib dep base id changed
+  for lib in "$RENDER_LIB"/*.dylib; do
+    [ -f "$lib" ] || continue
+    chmod u+w "$lib"
+    changed=0
+    base="$(basename "$lib")"
+    id="$(otool -D "$lib" | tail -n +2 | head -1)"
+    case "$id" in
+      "$BREW"/*|/usr/local/opt/*|/usr/local/Cellar/*|/opt/homebrew/*)
+        install_name_tool -id "@loader_path/$base" "$lib"
+        changed=1
+        ;;
+    esac
+    while IFS= read -r dep; do
+      case "$dep" in
+        "$BREW"/*|@rpath/*|/usr/local/opt/*|/usr/local/Cellar/*|/opt/homebrew/*)
+          local depbase
+          depbase="$(basename "$dep")"
+          [ "$depbase" = "$base" ] && continue
+          [ -f "$RENDER_LIB/$depbase" ] || continue
+          install_name_tool -change "$dep" "@loader_path/$depbase" "$lib"
+          changed=1
+          ;;
+      esac
+    done < <(otool -L "$lib" | tail -n +2 | awk '{print $1}')
+    if [ "$changed" -eq 1 ]; then
+      codesign --force --sign - "$lib" 2>/dev/null || true
+    fi
   done
 }
 
@@ -96,6 +141,9 @@ FREETYPE_SRC="$(ls "$BREW"/opt/freetype/lib/libfreetype.*.dylib 2>/dev/null | he
 bundle_dylib "$FREETYPE_SRC"
 [ -f "$RENDER_LIB/$FREETYPE_SONAME" ] || cp -f "$FREETYPE_SRC" "$RENDER_LIB/$FREETYPE_SONAME"
 echo "FreeType:$FREETYPE_SONAME"
+
+log "重写 render/lib 内第三方 dylib 依赖为 @loader_path"
+relink_render_libs
 
 log "关键检查:wine 内是否自带 GDK 组件"
 ls -1 "$RUNTIME/wine/lib/wine/x86_64-windows" | grep -i -E 'xgameruntime|xgameruntime' || true

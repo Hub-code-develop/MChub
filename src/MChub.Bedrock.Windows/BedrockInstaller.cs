@@ -454,7 +454,8 @@ public sealed class BedrockInstaller : IBedrockInstaller
         };
         if (hasProxyServer) handler.Proxy = new WebProxy(proxyUri);
         var client = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(BedrockNetworkConfiguration.UserAgent);
+        // assets*.xboxlive.cn 的 CDN 有 ua_acl.access 规则：任何非空 User-Agent 都会被 403 拒绝，
+        // 只有空 UA 才允许下载 msixvc 包。因此这里刻意不设置 DefaultRequestHeaders.UserAgent。
         return client;
     }
 

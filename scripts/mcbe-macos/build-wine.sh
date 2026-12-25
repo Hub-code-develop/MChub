@@ -262,6 +262,41 @@ else:
     sys.exit("XAsyncSchedule 结构与预期不符,无法安全打补丁")
 PYEOF
 
+# WineGDK 的 ntdll syscall 表里有 NtQueryWnfStateData,但 unix 侧没有实现,
+# 游戏启动早期经 syscall 指令直接调用时 Wine 报
+# "Call ... to unimplemented function ntdll.dll.NtQueryWnfStateData, aborting"
+# 并直接 exit code=3。按 Windows 语义,没有 WNF 订阅/状态时返回
+# STATUS_WNF_NAME_NOT_FOUND(0xC0000277),让基岩版继续走未登录/游戏内登录流程。
+log "补丁:ntdll 补 NtQueryWnfStateData 最小实现(WNF 状态不存在)"
+python3 - "$SRC/dlls/ntdll/unix" <<'PYEOF'
+import glob, os, sys
+
+unix_dir = sys.argv[1]
+if any("NtQueryWnfStateData(" in open(p, errors="ignore").read()
+       for p in glob.glob(os.path.join(unix_dir, "*.c"))):
+    print("ntdll unix 侧已实现 NtQueryWnfStateData,跳过")
+    sys.exit(0)
+
+target = os.path.join(unix_dir, "sync.c")
+if not os.path.isfile(target):
+    sys.exit("找不到 dlls/ntdll/unix/sync.c,无法追加 WNF 补丁")
+
+stub = """
+/* WineGDK: WNF state subscription is not backed by the Wine server on macOS.
+ * Return STATUS_WNF_NAME_NOT_FOUND so titles fall back to their normal
+ * no-state path instead of aborting on an unimplemented syscall. */
+NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id,
+                                     const void *explicit_scope, ULONG *change_stamp,
+                                     void *buffer, ULONG *length )
+{
+    return (NTSTATUS)0xC0000277; /* STATUS_WNF_NAME_NOT_FOUND */
+}
+"""
+with open(target, "a", encoding="utf-8") as f:
+    f.write(stub)
+print("已在 dlls/ntdll/unix/sync.c 追加 NtQueryWnfStateData 实现")
+PYEOF
+
 log "生成 configure / Makefile / spec"
 cd "$SRC"
 ./tools/make_requests
