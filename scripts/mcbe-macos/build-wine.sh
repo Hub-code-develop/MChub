@@ -263,62 +263,36 @@ else:
 PYEOF
 
 # Wine 前缀里的 GameInputRedistService.exe 从 ntdll.dll 导入 NtQueryWnfStateData,
-# 但上游 WineGDK 的 ntdll.spec 既没有该导出也没有 unix 侧实现,Wine loader 只能
-# 生成 unimplemented function stub,游戏启动早期一调用就 abort(exit code=3)。
-# 这里补 spec 的 -syscall 导出 + unix 侧最小实现;按 Windows 语义,没有 WNF
-# 订阅/状态时返回 STATUS_WNF_NAME_NOT_FOUND(0xC0000277),让基岩版继续走
-# 未登录/游戏内登录流程。
-log "补丁:ntdll 补 NtQueryWnfStateData 导出与最小实现(WNF 状态不存在)"
+# 上游 WineGDK 的 ntdll.spec 没有该导出,Wine loader 只能生成 unimplemented
+# function stub,游戏启动早期一调用就 abort(exit code=3)。
+#
+# 这里把它做成 ntdll 的**普通 PE 导出**,而不是 -syscall:
+#   - -syscall 会进入 ntsyscalls.h 的 ALL_SYSCALLS,于是 dlls/wow64/syscall.c 的表
+#     也要引用同名的 wow64_NtQueryWnfStateData,而 Wine 里没有这个实现,链接期直接
+#     报 `syscall.o:(.rdata+0xdb8): undefined reference to wow64_NtQueryWnfStateData`;
+#   - 调用方是按名字从 ntdll.dll 导入的,普通 PE 导出足够,不需要系统调用号。
+# 语义:没有 WNF 订阅/状态时返回 STATUS_WNF_NAME_NOT_FOUND(0xC0000277)。
+log "补丁:ntdll 补 NtQueryWnfStateData 的 PE 导出与最小实现(WNF 状态不存在)"
 python3 - "$SRC/dlls/ntdll" <<'PYEOF'
-import glob, os, sys
+import os, sys
 
 ntdll_dir = sys.argv[1]
-unix_dir = os.path.join(ntdll_dir, "unix")
 spec = os.path.join(ntdll_dir, "ntdll.spec")
-target = os.path.join(unix_dir, "sync.c")
+target = os.path.join(ntdll_dir, "sync.c")  # PE 侧实现
 if not os.path.isfile(spec):
     sys.exit("找不到 dlls/ntdll/ntdll.spec,无法补 WNF 导出")
 if not os.path.isfile(target):
-    sys.exit("找不到 dlls/ntdll/unix/sync.c,无法追加 WNF 补丁")
+    sys.exit("找不到 dlls/ntdll/sync.c,无法追加 WNF 实现")
 
-# Wine 前缀里的 GameInputRedistService.exe 从 ntdll.dll 导入 NtQueryWnfStateData。
-# 上游 WineGDK 的 ntdll.spec 没有该导出,Wine loader 为它生成 unimplemented
-# function stub,游戏启动早期调用即 abort(exit code=3)。加 -syscall 导出行后,
-# make_specfiles 会分配 syscall 号并把它放进 ntsyscalls.h 的 ALL_SYSCALLS,
-# syscall.c 的 syscalls[] 数组再引用 unix 侧同名符号(下面追加的实现)。
-decl = "@ stdcall -syscall NtQueryWnfStateData(ptr ptr ptr ptr ptr ptr)\n"
+decl = "@ stdcall NtQueryWnfStateData(ptr ptr ptr ptr ptr ptr)\n"
 src = open(spec, encoding="utf-8").read()
 if "NtQueryWnfStateData" not in src:
     if not src.endswith("\n"):
         src += "\n"
     open(spec, "w", encoding="utf-8").write(src + decl)
-    print("已在 ntdll.spec 追加 NtQueryWnfStateData 的 -syscall 导出")
+    print("已在 ntdll.spec 追加 NtQueryWnfStateData 导出")
 else:
     print("ntdll.spec 已含 NtQueryWnfStateData,跳过")
-
-implemented = any("NtQueryWnfStateData(" in open(p, errors="ignore").read()
-                  for p in glob.glob(os.path.join(unix_dir, "*.c")))
-
-# syscall.c 的 syscalls[] 直接引用 unix 侧函数名,只有 spec 里标 @ stub 的条目才会
-# 生成 SYSCALL_STUB 包装;-syscall 的「已实现」条目必须自己提供可见原型,否则
-# syscall.c 编译期报 "use of undeclared identifier 'NtQueryWnfStateData'"。
-# 原型补进 unix_private.h(syscall.c 第 35 行已 include 它)。
-header = os.path.join(unix_dir, "unix_private.h")
-proto = """
-/* WineGDK: WNF 查询的 syscall 原型;实现见 unix/sync.c,
- * syscall.c 的 syscalls[] 表需要可见声明。 */
-NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id,
-                                     const void *explicit_scope, ULONG *change_stamp,
-                                     void *buffer, ULONG *length );
-"""
-if not os.path.isfile(header):
-    sys.exit("找不到 dlls/ntdll/unix/unix_private.h,无法补 WNF 原型")
-elif "NtQueryWnfStateData(" not in open(header, errors="ignore").read():
-    with open(header, "a", encoding="utf-8") as f:
-        f.write(proto)
-    print("已在 dlls/ntdll/unix/unix_private.h 追加 NtQueryWnfStateData 原型")
-else:
-    print("unix_private.h 已含 NtQueryWnfStateData 原型,跳过")
 
 stub = """
 /* WineGDK: WNF state subscription is not backed by the Wine server on macOS.
@@ -333,12 +307,12 @@ NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id
     return (NTSTATUS)0xC0000277; /* STATUS_WNF_NAME_NOT_FOUND */
 }
 """
-if implemented:
-    print("ntdll unix 侧已实现 NtQueryWnfStateData,跳过实现追加")
+if "NtQueryWnfStateData(" in open(target, errors="ignore").read():
+    print("dlls/ntdll/sync.c 已实现 NtQueryWnfStateData,跳过")
 else:
     with open(target, "a", encoding="utf-8") as f:
         f.write(stub)
-    print("已在 dlls/ntdll/unix/sync.c 追加 NtQueryWnfStateData 实现")
+    print("已在 dlls/ntdll/sync.c 追加 NtQueryWnfStateData 实现")
 PYEOF
 
 log "生成 configure / Makefile / spec"
