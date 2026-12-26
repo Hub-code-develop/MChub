@@ -264,7 +264,12 @@ jobs:
           # Wine 打印 "unimplemented function ... aborting" 并让进程以退出码 3
           # 结束(实测 GameInputRedistService 就卡在 NtQueryWnfStateData)。
           # 旧缓存不含这些桩,必须重编。
-          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v9
+          # v10:build-wine.sh 让 XTaskQueue 的 GetQueue 对空句柄返回 nullptr(而不是
+          # 解引用),并给 XTaskQueueTerminate 补上判空。基岩版会以空句柄调用
+          # XTaskQueueDispatch(实测 queue=0/port=1/timeout=0),旧实现在
+          # xgameruntime+0x5a31 访问违例并变成 uncaught foreign exception 退出码 3。
+          # 旧缓存含该缺陷,必须重编。
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v10
 
       - name: 构建 Wine(WineGDK,x86_64)
         if: steps.wine-cache.outputs.cache-hit != 'true'
@@ -277,7 +282,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: artifacts/runtime/wine
-          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v9
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v10
 
       - name: Wine 缓存命中,校验产物
         if: steps.wine-cache.outputs.cache-hit == 'true'

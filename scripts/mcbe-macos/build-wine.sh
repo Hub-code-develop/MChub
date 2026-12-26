@@ -262,6 +262,65 @@ else:
     sys.exit("XAsyncSchedule 结构与预期不符,无法安全打补丁")
 PYEOF
 
+# 基岩版会在网络/遥测回调里用**空句柄**调用任务队列 API。实测崩溃现场:
+#   0128:trace:gdkc:XTaskQueueDispatch queue 0000000000000000, port 1, timeoutInMs 0
+#   0128:trace:seh:dispatch_exception code=c0000005 info[0]=0 info[1]=0
+#   rip=xgameruntime+0x5a31   ; GetQueue() 的首条指令 cmp dword ptr [rcx], 0x41515545
+# 上游 WineGDK 的 GetQueue() 直接解引用传入句柄,空句柄立刻访问违例;该 SEH 异常在
+# C++ 栈上被当作 foreign exception 交给 terminate,整个进程以退出码 3 结束。
+#
+# GDK 的语义是"无效句柄返回错误",不是崩溃:XTaskQueueDispatch 返回 FALSE,其余返回
+# E_GAMERUNTIME_INVALID_HANDLE。这里在 GetQueue() 里挡掉空句柄(以及内部用来表示
+# "没有进程队列"的 -1 哨兵),并补上 XTaskQueueTerminate 缺失的判空(它原本直接
+# aq->Terminate())。WARN 里带上调用方返回地址,便于下次从日志定位是哪个模块传的空句柄。
+log "补丁:XTaskQueue 对空/无效句柄返回错误而不是解引用(修任务队列空指针崩溃)"
+python3 - "$SRC/dlls/xgameruntime/GDKComponent/System/Threading/XTaskQueue.cpp" <<'PYEOF'
+import sys
+
+path = sys.argv[1]
+src = open(path).read()
+
+old_getqueue = """inline ITaskQueue* GetQueue(XTaskQueueHandle handle)
+{
+    if (handle->m_signature != TASK_QUEUE_SIGNATURE)
+    {"""
+
+new_getqueue = """inline ITaskQueue* GetQueue(XTaskQueueHandle handle)
+{
+    /* Validate the handle before dereferencing it: a null handle (or the -1 sentinel that
+     * marks "no process task queue") is an invalid handle, which every caller already maps
+     * to FALSE / E_GAMERUNTIME_INVALID_HANDLE. Bedrock Edition does call
+     * XTaskQueueDispatch( NULL, XTaskQueuePort::Completion, 0 ) from its networking code. */
+    if (!handle || handle == (XTaskQueueHandle)(intptr_t)-1)
+    {
+        WARN("invalid queue handle %p, caller %p.\\n", handle, __builtin_return_address(0));
+        return nullptr;
+    }
+
+    if (handle->m_signature != TASK_QUEUE_SIGNATURE)
+    {"""
+
+old_terminate = """    referenced_ptr<ITaskQueue> aq(GetQueue(queue));
+    return aq->Terminate(wait, callbackContext, callback);"""
+
+new_terminate = """    referenced_ptr<ITaskQueue> aq(GetQueue(queue));
+    RETURN_HR_IF(E_GAMERUNTIME_INVALID_HANDLE, aq == nullptr);
+
+    return aq->Terminate(wait, callbackContext, callback);"""
+
+if "invalid queue handle %p" in src:
+    print("XTaskQueue.cpp 已含空句柄保护,跳过")
+elif old_getqueue not in src:
+    sys.exit("未找到 XTaskQueue.cpp 的 GetQueue 锚点,无法打补丁")
+elif old_terminate not in src:
+    sys.exit("未找到 XTaskQueueTerminate 锚点,无法打补丁")
+else:
+    src = src.replace(old_getqueue, new_getqueue, 1)
+    src = src.replace(old_terminate, new_terminate, 1)
+    open(path, "w").write(src)
+    print("已让 GetQueue/XTaskQueueTerminate 对空句柄返回错误")
+PYEOF
+
 # 基岩版的 HTTPS 走 libHttpClient(GDK) -> XCurl(libcurl 的 WinHTTP 后端) -> 本运行时的
 # winhttp。在真正发请求之前,libHttpClient 会先向 xgameruntime 询问目标 URL 的"安全信息"
 # (XNetworkingQuerySecurityInformationForUrl{,Utf16}Async)。上游 WineGDK 这三个函数是
