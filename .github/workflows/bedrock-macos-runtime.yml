@@ -225,7 +225,21 @@ jobs:
           # (返回 STATUS_WNF_NAME_NOT_FOUND)。基岩版启动早期直接 syscall 调用它,
           # 旧缓存没有实现会打印 "unimplemented function ... aborting" 并 exit code=3。
           # 旧缓存必须重编,否则 macOS 真机永远停在 WNF 这关。
-          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v8
+          # v9:build-wine.sh 补齐 WinAppSDK/XAML/CoreMessaging 框架层依赖的导出:
+          # ntdll 的 RtlSubscribe/RtlUnsubscribeWnfStateChangeNotification、
+          # RtlIsMultiSessionSku、NtCreateWaitCompletionPacket、
+          # NtAssociateWaitCompletionPacket、NtCancelWaitCompletionPacket、
+          # NtAlpcQueryInformation;shcore 的
+          # UnsubscribeFeatureStateChangeNotification;kernel32 的
+          # PackageFamilyName*/OpenPackageInfoByFullName/GetPackageInfo/
+          # ClosePackageInfo/FindPackagesByPackageFamily/SetThreadpoolWaitEx/
+          # OfferVirtualMemory/ReclaimVirtualMemory;uxtheme 的
+          # GetThemeAnimation*;user32 的 EvaluateProximityToPolygon。
+          # 这些都是实例目录里的 PE 有导入、而上游 WineGDK 无导出,调用时
+          # Wine 打印 "unimplemented function ... aborting" 并让进程以退出码 3
+          # 结束(实测 GameInputRedistService 就卡在 NtQueryWnfStateData)。
+          # 旧缓存不含这些桩,必须重编。
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v9
 
       - name: 构建 Wine(WineGDK,x86_64)
         if: steps.wine-cache.outputs.cache-hit != 'true'

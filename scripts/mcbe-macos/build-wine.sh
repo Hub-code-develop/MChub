@@ -315,6 +315,314 @@ else:
     print("已在 dlls/ntdll/sync.c 追加 NtQueryWnfStateData 实现")
 PYEOF
 
+# 上面只解决了 GameInputRedistService 的第一处调用。把实例目录里的 PE 逐个解析导入表、
+# 再和本运行时 Wine 的导出表对比后,还能看到这些"游戏启动早期就会调用"的缺失导出
+# (它们都属于 WinAppSDK / XAML / CoreMessaging 的框架层):
+#
+#   Microsoft.Internal.FrameworkUdk.dll : NtQueryWnfStateData(已补)、
+#                                          RtlSubscribeWnfStateChangeNotification、
+#                                          RtlUnsubscribeWnfStateChangeNotification
+#   dwmcorei.dll                        : 同上三个 WNF 相关
+#   Microsoft.UI.Input.dll              : RtlIsMultiSessionSku
+#   CoreMessagingXP.dll                 : NtCreateWaitCompletionPacket、
+#                                          NtAssociateWaitCompletionPacket、
+#                                          NtCancelWaitCompletionPacket、NtAlpcQueryInformation
+#   CoreMessagingXP.dll                 : shcore!UnsubscribeFeatureStateChangeNotification
+#   Microsoft.WindowsAppRuntime.dll     : kernel32!OpenPackageInfoByFullName/GetPackageInfo/
+#                                          ClosePackageInfo/FindPackagesByPackageFamily/
+#                                          PackageFamilyNameFromFullName/PackageFamilyNameFromId/
+#                                          SetThreadpoolWaitEx
+#   Microsoft.ui.xaml.dll               : kernel32!OfferVirtualMemory/ReclaimVirtualMemory、
+#                                          uxtheme!GetThemeAnimationTransform/
+#                                          GetThemeTimingFunction/GetThemeAnimationProperty
+#   Microsoft.UI.Input.dll              : user32!EvaluateProximityToPolygon
+#
+# Wine 对"有导入、无导出"的符号会生成 unimplemented stub,调用即
+# `wine: Call from ... to unimplemented function ... aborting`,整局直接以退出码 3 结束,
+# 所以这里按最小语义补齐:WNF 订阅按"没有状态"处理,等待完成包/ALPC 返回
+# STATUS_NOT_IMPLEMENTED,包管理类返回 ERROR_NOT_FOUND,主题动画返回 E_NOTIMPL。
+# 这些桩都放在各 DLL 目录下新建的 winegdk_stubs.c 里(make_makefiles 会自动收进
+# SOURCES),避免改动上游既有文件带来的合并冲突。
+log "补丁:补齐 WinAppSDK/XAML/CoreMessaging 依赖的 ntdll/shcore/kernel32/uxtheme/user32 导出"
+python3 - "$SRC" <<'PYEOF'
+import os, sys
+
+src_root = sys.argv[1]
+
+NTDLL_IMPL = """
+/* --- WineGDK: GDK / WinAppSDK framework imports --- */
+
+/* WNF subscriptions are not backed by the Wine server on macOS. Report
+ * "no such state" so callers take their normal no-state path. */
+unsigned long WINAPI RtlSubscribeWnfStateChangeNotification( void **subscription, void *state_name,
+                                                             unsigned long change_stamp, void *callback,
+                                                             void *context, unsigned long type_id,
+                                                             unsigned long buffer_size, void *buffer )
+{
+    (void)state_name; (void)change_stamp; (void)callback; (void)context;
+    (void)type_id; (void)buffer_size; (void)buffer;
+    if (subscription) *subscription = NULL;
+    return 0xC0000277; /* STATUS_WNF_NAME_NOT_FOUND */
+}
+
+unsigned long WINAPI RtlUnsubscribeWnfStateChangeNotification( void *subscription )
+{
+    (void)subscription;
+    return 0; /* ERROR_SUCCESS */
+}
+
+int WINAPI RtlIsMultiSessionSku(void)
+{
+    return 0; /* FALSE: this is a single-session desktop */
+}
+
+/* Wait completion packets and ALPC are not implemented by this Wine; return an
+ * error instead of aborting so CoreMessaging can fall back. */
+long WINAPI NtCreateWaitCompletionPacket( void **handle, unsigned long access, void *attributes )
+{
+    (void)access; (void)attributes;
+    if (handle) *handle = NULL;
+    return 0xC0000002; /* STATUS_NOT_IMPLEMENTED */
+}
+
+long WINAPI NtAssociateWaitCompletionPacket( unsigned long packet, unsigned long io_object,
+                                             unsigned long target, void *key, void *context,
+                                             long status, unsigned long value, void *already_signaled )
+{
+    (void)packet; (void)io_object; (void)target; (void)key; (void)context;
+    (void)status; (void)value; (void)already_signaled;
+    return 0xC0000002;
+}
+
+long WINAPI NtCancelWaitCompletionPacket( unsigned long packet, int remove )
+{
+    (void)packet; (void)remove;
+    return 0xC0000002;
+}
+
+long WINAPI NtAlpcQueryInformation( unsigned long port, long info_class, void *buffer,
+                                    unsigned long length, unsigned long *return_length )
+{
+    (void)port; (void)info_class; (void)buffer; (void)length;
+    if (return_length) *return_length = 0;
+    return 0xC0000002;
+}
+"""
+
+SHCORE_IMPL = """
+#include "windef.h"
+#include "winbase.h"
+
+/* Feature-state subscriptions are not implemented; unsubscribing is a no-op. */
+long WINAPI UnsubscribeFeatureStateChangeNotification( void *notification )
+{
+    (void)notification;
+    return 0; /* S_OK */
+}
+"""
+
+KERNEL32_IMPL = """
+#include "windef.h"
+#include "winbase.h"
+#include "winerror.h"
+
+/* The app model (MSIX packaging) is not available under Wine. Report "not found"
+ * instead of aborting the process; WinAppSDK falls back to unpackaged mode. */
+long WINAPI PackageFamilyNameFromFullName( const void *full_name, unsigned long *length, void *family_name )
+{
+    (void)full_name;
+    if (length) *length = 0;
+    (void)family_name;
+    return ERROR_NOT_FOUND;
+}
+
+long WINAPI PackageFamilyNameFromId( const void *package_id, unsigned long *length, void *family_name )
+{
+    (void)package_id;
+    if (length) *length = 0;
+    (void)family_name;
+    return ERROR_NOT_FOUND;
+}
+
+long WINAPI OpenPackageInfoByFullName( const void *full_name, unsigned long reserved, void **info_reference )
+{
+    (void)full_name; (void)reserved;
+    if (info_reference) *info_reference = NULL;
+    return ERROR_NOT_FOUND;
+}
+
+long WINAPI GetPackageInfo( void *info_reference, unsigned long flags, unsigned long info_class,
+                            void *buffer, unsigned long *length )
+{
+    (void)info_reference; (void)flags; (void)info_class; (void)buffer;
+    if (length) *length = 0;
+    return ERROR_NOT_FOUND;
+}
+
+long WINAPI ClosePackageInfo( void *info_reference )
+{
+    (void)info_reference;
+    return ERROR_SUCCESS;
+}
+
+long WINAPI FindPackagesByPackageFamily( const void *family_name, unsigned long flags,
+                                         unsigned long *count, void *full_names,
+                                         unsigned long *full_name_lengths, void *buffer,
+                                         unsigned long *buffer_length )
+{
+    (void)family_name; (void)flags; (void)full_names; (void)full_name_lengths; (void)buffer;
+    if (count) *count = 0;
+    if (buffer_length) *buffer_length = 0;
+    return ERROR_NOT_FOUND;
+}
+
+int WINAPI SetThreadpoolWaitEx( void *wait, void *handle, const void *timeout, void *reserved )
+{
+    (void)wait; (void)handle; (void)timeout; (void)reserved;
+    return 1; /* TRUE */
+}
+
+long WINAPI OfferVirtualMemory( void *address, unsigned long size, int priority )
+{
+    (void)address; (void)size; (void)priority;
+    return ERROR_SUCCESS;
+}
+
+long WINAPI ReclaimVirtualMemory( const void *address, unsigned long size )
+{
+    (void)address; (void)size;
+    return ERROR_SUCCESS;
+}
+"""
+
+UXTHEME_IMPL = """
+#include "windef.h"
+#include "winbase.h"
+
+/* Storyboard animation properties are not implemented; XAML treats E_NOTIMPL as
+ * "no animation" and falls back to instant transitions. */
+long WINAPI GetThemeAnimationTransform( long theme, int storyboard, int transform_index,
+                                        int timing_function_index, void *transform )
+{
+    (void)theme; (void)storyboard; (void)transform_index;
+    (void)timing_function_index; (void)transform;
+    return 0x80004001; /* E_NOTIMPL */
+}
+
+long WINAPI GetThemeTimingFunction( long theme, int timing_function, void *timing )
+{
+    (void)theme; (void)timing_function; (void)timing;
+    return 0x80004001;
+}
+
+long WINAPI GetThemeAnimationProperty( long theme, int storyboard, int target, int property,
+                                       int index, int sub_id, int unknown, void *value )
+{
+    (void)theme; (void)storyboard; (void)target; (void)property;
+    (void)index; (void)sub_id; (void)unknown; (void)value;
+    return 0x80004001;
+}
+"""
+
+USER32_IMPL = """
+#include "windef.h"
+#include "winbase.h"
+
+/* Touch hit-testing geometry is not implemented; report "not inside" so callers
+ * skip proximity handling instead of aborting. */
+int WINAPI EvaluateProximityToPolygon( unsigned long vertex_count, const void *vertices,
+                                       const void *input, void *evaluation )
+{
+    (void)vertex_count; (void)vertices; (void)input; (void)evaluation;
+    return 0; /* FALSE */
+}
+"""
+
+# (dll 目录, spec 文件名, spec 追加行[(符号, 行)], 实现文件, 实现代码)
+TARGETS = [
+    (
+        "ntdll", "ntdll.spec",
+        [
+            ("RtlSubscribeWnfStateChangeNotification",
+             "@ stdcall RtlSubscribeWnfStateChangeNotification(ptr ptr long ptr ptr long long ptr)\n"),
+            ("RtlUnsubscribeWnfStateChangeNotification",
+             "@ stdcall RtlUnsubscribeWnfStateChangeNotification(ptr)\n"),
+            ("RtlIsMultiSessionSku", "@ stdcall RtlIsMultiSessionSku()\n"),
+            ("NtCreateWaitCompletionPacket", "@ stdcall NtCreateWaitCompletionPacket(ptr long ptr)\n"),
+            ("NtAssociateWaitCompletionPacket",
+             "@ stdcall NtAssociateWaitCompletionPacket(long long long ptr ptr long long ptr)\n"),
+            ("NtCancelWaitCompletionPacket", "@ stdcall NtCancelWaitCompletionPacket(long long)\n"),
+            ("NtAlpcQueryInformation", "@ stdcall NtAlpcQueryInformation(long long ptr long ptr)\n"),
+        ],
+        "sync.c", NTDLL_IMPL,
+    ),
+    (
+        "shcore", "shcore.spec",
+        [("UnsubscribeFeatureStateChangeNotification",
+          "@ stdcall UnsubscribeFeatureStateChangeNotification(long)\n")],
+        "winegdk_stubs.c", SHCORE_IMPL,
+    ),
+    (
+        "kernel32", "kernel32.spec",
+        [
+            ("PackageFamilyNameFromFullName", "@ stdcall PackageFamilyNameFromFullName(ptr ptr ptr)\n"),
+            ("PackageFamilyNameFromId", "@ stdcall PackageFamilyNameFromId(ptr ptr ptr)\n"),
+            ("OpenPackageInfoByFullName", "@ stdcall OpenPackageInfoByFullName(ptr long ptr)\n"),
+            ("GetPackageInfo", "@ stdcall GetPackageInfo(ptr long long ptr ptr)\n"),
+            ("ClosePackageInfo", "@ stdcall ClosePackageInfo(ptr)\n"),
+            ("FindPackagesByPackageFamily", "@ stdcall FindPackagesByPackageFamily(ptr long ptr ptr ptr ptr ptr)\n"),
+            ("SetThreadpoolWaitEx", "@ stdcall SetThreadpoolWaitEx(ptr ptr ptr ptr)\n"),
+            ("OfferVirtualMemory", "@ stdcall OfferVirtualMemory(ptr long long)\n"),
+            ("ReclaimVirtualMemory", "@ stdcall ReclaimVirtualMemory(ptr long)\n"),
+        ],
+        "winegdk_stubs.c", KERNEL32_IMPL,
+    ),
+    (
+        "uxtheme", "uxtheme.spec",
+        [
+            ("GetThemeAnimationTransform", "@ stdcall GetThemeAnimationTransform(long long long long ptr)\n"),
+            ("GetThemeTimingFunction", "@ stdcall GetThemeTimingFunction(long long ptr)\n"),
+            ("GetThemeAnimationProperty", "@ stdcall GetThemeAnimationProperty(long long long long long long long ptr)\n"),
+        ],
+        "winegdk_stubs.c", UXTHEME_IMPL,
+    ),
+    (
+        "user32", "user32.spec",
+        [("EvaluateProximityToPolygon", "@ stdcall EvaluateProximityToPolygon(long ptr ptr ptr)\n")],
+        "winegdk_stubs.c", USER32_IMPL,
+    ),
+]
+
+for dll, spec_name, symbols, impl_name, impl_code in TARGETS:
+    dll_dir = os.path.join(src_root, "dlls", dll)
+    spec = os.path.join(dll_dir, spec_name)
+    if not os.path.isfile(spec):
+        sys.exit("找不到 %s,无法补框架导出" % spec)
+
+    spec_src = open(spec, encoding="utf-8").read()
+    # 只看**生效的**导出行:上游把未实现的符号写成 `# @ stub Foo`,直接做子串判断会误
+    # 认为已经导出(shcore 的 UnsubscribeFeatureStateChangeNotification、user32 的
+    # EvaluateProximityToPolygon 都是这种),从而跳过补丁、运行时仍然 abort。
+    active_lines = [ln for ln in spec_src.splitlines() if ln.lstrip().startswith("@")]
+    added = []
+    for symbol, line in symbols:
+        if any(symbol in ln for ln in active_lines):
+            continue
+        spec_src += line
+        added.append(symbol)
+    if added:
+        open(spec, "w", encoding="utf-8").write(spec_src)
+
+    impl = os.path.join(dll_dir, impl_name)
+    existing = open(impl, errors="ignore").read() if os.path.isfile(impl) else ""
+    if all(symbol in existing for symbol, _ in symbols):
+        print("%s: 实现已存在,跳过" % dll)
+        continue
+    with open(impl, "a", encoding="utf-8") as f:
+        f.write(impl_code)
+    print("%s: spec 追加 %d 个导出,实现写入 %s" % (dll, len(added), impl_name))
+PYEOF
+
 log "生成 configure / Makefile / spec"
 cd "$SRC"
 ./tools/make_requests
