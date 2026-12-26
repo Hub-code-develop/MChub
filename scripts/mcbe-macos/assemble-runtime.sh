@@ -43,7 +43,7 @@ RENDER_LIB="$RUNTIME/render/lib"
 mkdir -p "$RENDER_LIB"
 
 # vulkan-loader 在 macOS Intel 上没有 bottle,由 build-vulkan-loader.sh 自建。
-brew install --quiet freetype
+brew install --quiet freetype gnutls
 BREW="$(brew --prefix)"
 
 # Wine 的 unix 侧按 soname dlopen(win32u.so 里能看到确切名字)。把 dylib 及其
@@ -141,6 +141,20 @@ FREETYPE_SRC="$(ls "$BREW"/opt/freetype/lib/libfreetype.*.dylib 2>/dev/null | he
 bundle_dylib "$FREETYPE_SRC"
 [ -f "$RENDER_LIB/$FREETYPE_SONAME" ] || cp -f "$FREETYPE_SRC" "$RENDER_LIB/$FREETYPE_SONAME"
 echo "FreeType:$FREETYPE_SONAME"
+
+# Wine 的 secur32/bcrypt 在运行期 dlopen(libgnutls.<n>.dylib) 做 TLS。缺这份 dylib 时
+# 启动日志里只有一句 "process_attach failed to load libgnutls, no support for pfx
+# import/export",而后果是 winhttp 完全无法完成 TLS 握手:基岩版的 XCurl 正是 libcurl 的
+# WinHTTP 后端,于是每个 https 请求都以 ERROR_WINHTTP_SECURE_FAILURE 失败,游戏随即在
+# HTTP 失败处理路径上崩溃(Minecraft.Windows.exe+0x537caaf)。因此 GnuTLS 必须随运行时
+# 一起分发,和 FreeType 一样把 Homebrew 依赖链一并收进 render/lib。
+GNUTLS_SONAME="$(soname_of 'libgnutls[.0-9]*\.dylib')"
+GNUTLS_SONAME="${GNUTLS_SONAME:-libgnutls.30.dylib}"
+GNUTLS_SRC="$(ls "$BREW"/opt/gnutls/lib/libgnutls.*.dylib 2>/dev/null | head -1 || true)"
+[ -n "$GNUTLS_SRC" ] || fail "找不到 GnuTLS(brew gnutls);缺少它 Wine 的 winhttp 无法完成 TLS 握手,基岩版所有 https 请求都会失败"
+bundle_dylib "$GNUTLS_SRC"
+[ -f "$RENDER_LIB/$GNUTLS_SONAME" ] || cp -f "$GNUTLS_SRC" "$RENDER_LIB/$GNUTLS_SONAME"
+echo "GnuTLS:$GNUTLS_SONAME"
 
 log "重写 render/lib 内第三方 dylib 依赖为 @loader_path"
 relink_render_libs

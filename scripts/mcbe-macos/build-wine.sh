@@ -262,6 +262,211 @@ else:
     sys.exit("XAsyncSchedule 结构与预期不符,无法安全打补丁")
 PYEOF
 
+# 基岩版的 HTTPS 走 libHttpClient(GDK) -> XCurl(libcurl 的 WinHTTP 后端) -> 本运行时的
+# winhttp。在真正发请求之前,libHttpClient 会先向 xgameruntime 询问目标 URL 的"安全信息"
+# (XNetworkingQuerySecurityInformationForUrl{,Utf16}Async)。上游 WineGDK 这三个函数是
+# 纯桩:只打印 FIXME 后返回 E_NOTIMPL,**从不完成调用方的 XAsyncBlock**。于是每个 https
+# 请求都以"平台网络错误"结束,基岩版随即进入 HTTP 失败处理路径——
+#
+#   崩溃现场:Minecraft.Windows.exe+0x537caaf
+#     mov rax,[rbx] / mov rax,[rax+0x20] / call [__guard_dispatch_icall_fptr]
+#   rbx 指向的对象 vtable 为空(读取 [rbx] 成功、再读 [rax+0x20] 时 rax=0)。
+#   崩溃前最后两个导入调用是
+#     libHttpClient.GDK!HCHttpCallResponseGetPlatformNetworkErrorMessage
+#     libHttpClient.GDK!HCHttpCallGetId
+#   即"记录 HTTP 失败"的分支,而此时它依赖的游戏内部对象还没建立(所以是空指针)。
+#
+# 因此按 GDK 语义把安全信息查询真正实现出来:正常完成异步操作,回填平台支持的 TLS
+# 协议位(TLS 1.2)且不做证书固定(未配置 thumbprint)。这样 libHttpClient 能继续走
+# 真正的 TLS 握手(由运行时的 GnuTLS 完成,见 assemble-runtime.sh 的 gnutls 打包)。
+log "补丁:XNetworking 安全信息查询改为真正完成异步(修 HTTPS 请求全部失败导致的启动崩溃)"
+python3 - "$SRC/dlls/xgameruntime/GDKComponent/System/XNetworking.cpp" <<'PYEOF'
+import sys
+
+path = sys.argv[1]
+src = open(path, encoding="utf-8").read()
+
+provider = """/* GDK: the security information query reports which TLS protocols the platform
+ * permits for a URL and (optionally) certificate thumbprints a title wants to
+ * pin. The upstream stubs returned E_NOTIMPL and never completed the caller's
+ * async block, which makes libHttpClient fail every https request; Minecraft
+ * Bedrock then faults while reporting that failure. Complete the operation the
+ * way the GDK does: advertise TLS 1.2 and no certificate pinning. */
+static HRESULT __stdcall XNetworkingSecurityInformationProvider( XAsyncOp op, const XAsyncProviderData *data )
+{
+    switch (op)
+    {
+        case XAsyncOp::Begin:
+            return XAsyncSchedule( data->async, 0 );
+
+        case XAsyncOp::DoWork:
+            XAsyncComplete( data->async, S_OK, sizeof(XNetworkingSecurityInformation) );
+            return S_OK;
+
+        case XAsyncOp::GetResult:
+            if (data->buffer && data->bufferSize >= sizeof(XNetworkingSecurityInformation))
+            {
+                XNetworkingSecurityInformation *info = (XNetworkingSecurityInformation *)data->buffer;
+
+                memset( info, 0, sizeof(*info) );
+                /* WINHTTP_FLAG_SECURE_PROTOCOL_TLS1_2 */
+                info->enabledHttpSecurityProtocolFlags = 0x00000800;
+                info->thumbprintCount = 0;
+                info->thumbprints = nullptr;
+            }
+            return S_OK;
+
+        case XAsyncOp::Cancel:
+        case XAsyncOp::Cleanup:
+            break;
+    }
+
+    return S_OK;
+}
+
+"""
+
+class_anchor = "class XNetworkingImpl :"
+
+replacements = [
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsync( LPCSTR url, XAsyncBlock *asyncBlock ) override
+    {
+        FIXME( "url %p, asyncBlock %p stub!\\n", url, asyncBlock );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsync( LPCSTR url, XAsyncBlock *asyncBlock ) override
+    {
+        TRACE( "url %s, asyncBlock %p.\\n", debugstr_a( url ), asyncBlock );
+
+        if (!asyncBlock)
+            return E_POINTER;
+
+        return XAsyncBegin( asyncBlock, nullptr, (const void *)XNetworkingSecurityInformationProvider,
+                            "XNetworkingQuerySecurityInformationForUrlAsync",
+                            XNetworkingSecurityInformationProvider );
+    }
+"""),
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsyncResultSize( XAsyncBlock *asyncBlock, SIZE_T *securityInformationBufferByteCount ) override
+    {
+        FIXME( "asyncBlock %p, securityInformationBufferByteCount %p stub!\\n", asyncBlock, securityInformationBufferByteCount );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsyncResultSize( XAsyncBlock *asyncBlock, SIZE_T *securityInformationBufferByteCount ) override
+    {
+        TRACE( "asyncBlock %p, securityInformationBufferByteCount %p.\\n", asyncBlock, securityInformationBufferByteCount );
+
+        if (!securityInformationBufferByteCount)
+            return E_POINTER;
+
+        return XAsyncGetResultSize( asyncBlock, securityInformationBufferByteCount );
+    }
+"""),
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsyncResult( XAsyncBlock *asyncBlock, SIZE_T securityInformationBufferByteCount, SIZE_T *securityInformationBufferByteCountUsed, UINT8 *securityInformationBuffer, XNetworkingSecurityInformation **securityInformation ) override
+    {
+        FIXME( "asyncBlock %p, securityInformationBufferByteCount %lld, securityInformationBufferByteCountUsed %p, securityInformationBuffer %p, securityInformation %p stub!\\n", asyncBlock, securityInformationBufferByteCount, securityInformationBufferByteCountUsed, securityInformationBuffer, securityInformation );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlAsyncResult( XAsyncBlock *asyncBlock, SIZE_T securityInformationBufferByteCount, SIZE_T *securityInformationBufferByteCountUsed, UINT8 *securityInformationBuffer, XNetworkingSecurityInformation **securityInformation ) override
+    {
+        HRESULT hr;
+
+        TRACE( "asyncBlock %p, securityInformationBufferByteCount %lld, securityInformationBufferByteCountUsed %p, securityInformationBuffer %p, securityInformation %p.\\n", asyncBlock, securityInformationBufferByteCount, securityInformationBufferByteCountUsed, securityInformationBuffer, securityInformation );
+
+        if (!securityInformationBuffer)
+            return E_POINTER;
+
+        hr = XAsyncGetResult( asyncBlock, (const void *)XNetworkingSecurityInformationProvider,
+                              securityInformationBufferByteCount, securityInformationBuffer,
+                              securityInformationBufferByteCountUsed );
+        if (FAILED(hr))
+            return hr;
+
+        if (securityInformation)
+            *securityInformation = (XNetworkingSecurityInformation *)securityInformationBuffer;
+
+        return S_OK;
+    }
+"""),
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16Async( LPCWSTR url, XAsyncBlock *asyncBlock ) override
+    {
+        FIXME( "url %p, asyncBlock %p stub!\\n", url, asyncBlock );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16Async( LPCWSTR url, XAsyncBlock *asyncBlock ) override
+    {
+        TRACE( "url %s, asyncBlock %p.\\n", debugstr_w( url ), asyncBlock );
+
+        if (!asyncBlock)
+            return E_POINTER;
+
+        return XAsyncBegin( asyncBlock, nullptr, (const void *)XNetworkingSecurityInformationProvider,
+                            "XNetworkingQuerySecurityInformationForUrlUtf16Async",
+                            XNetworkingSecurityInformationProvider );
+    }
+"""),
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16AsyncResultSize( XAsyncBlock *asyncBlock, SIZE_T *securityInformationBufferByteCount ) override
+    {
+        FIXME( "asyncBlock %p, securityInformationBufferByteCount %p stub!\\n", asyncBlock, securityInformationBufferByteCount );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16AsyncResultSize( XAsyncBlock *asyncBlock, SIZE_T *securityInformationBufferByteCount ) override
+    {
+        TRACE( "asyncBlock %p, securityInformationBufferByteCount %p.\\n", asyncBlock, securityInformationBufferByteCount );
+
+        if (!securityInformationBufferByteCount)
+            return E_POINTER;
+
+        return XAsyncGetResultSize( asyncBlock, securityInformationBufferByteCount );
+    }
+"""),
+    ("""    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16AsyncResult( XAsyncBlock *asyncBlock, SIZE_T securityInformationBufferByteCount, SIZE_T *securityInformationBufferByteCountUsed, UINT8 *securityInformationBuffer, XNetworkingSecurityInformation **securityInformation ) override
+    {
+        TRACE( "asyncBlock %p, securityInformationBufferByteCount %lld, securityInformationBufferByteCountUsed %p, securityInformationBuffer %p, securityInformation %p stub!\\n", asyncBlock, securityInformationBufferByteCount, securityInformationBufferByteCountUsed, securityInformationBuffer, securityInformation );
+        return E_NOTIMPL;
+    }
+""",
+     """    HRESULT WINAPI XNetworkingQuerySecurityInformationForUrlUtf16AsyncResult( XAsyncBlock *asyncBlock, SIZE_T securityInformationBufferByteCount, SIZE_T *securityInformationBufferByteCountUsed, UINT8 *securityInformationBuffer, XNetworkingSecurityInformation **securityInformation ) override
+    {
+        HRESULT hr;
+
+        TRACE( "asyncBlock %p, securityInformationBufferByteCount %lld, securityInformationBufferByteCountUsed %p, securityInformationBuffer %p, securityInformation %p.\\n", asyncBlock, securityInformationBufferByteCount, securityInformationBufferByteCountUsed, securityInformationBuffer, securityInformation );
+
+        if (!securityInformationBuffer)
+            return E_POINTER;
+
+        hr = XAsyncGetResult( asyncBlock, (const void *)XNetworkingSecurityInformationProvider,
+                              securityInformationBufferByteCount, securityInformationBuffer,
+                              securityInformationBufferByteCountUsed );
+        if (FAILED(hr))
+            return hr;
+
+        if (securityInformation)
+            *securityInformation = (XNetworkingSecurityInformation *)securityInformationBuffer;
+
+        return S_OK;
+    }
+"""),
+]
+
+if "XNetworkingSecurityInformationProvider" in src:
+    print("XNetworking.cpp 已实现安全信息查询,跳过")
+elif class_anchor not in src:
+    sys.exit("未找到 XNetworkingImpl 类定义,无法打安全信息查询补丁")
+else:
+    for old, new in replacements:
+        if old not in src:
+            sys.exit("XNetworking.cpp 的桩结构与预期不符,无法安全打补丁")
+        src = src.replace(old, new, 1)
+    src = src.replace(class_anchor, provider + class_anchor, 1)
+    open(path, "w", encoding="utf-8").write(src)
+    print("已实现 XNetworkingQuerySecurityInformationForUrl{,Utf16}Async(完成异步并回填 TLS 1.2/无证书固定)")
+PYEOF
+
 # Wine 前缀里的 GameInputRedistService.exe 从 ntdll.dll 导入 NtQueryWnfStateData,
 # 上游 WineGDK 的 ntdll.spec 没有该导出,Wine loader 只能生成 unimplemented
 # function stub,游戏启动早期一调用就 abort(exit code=3)。
