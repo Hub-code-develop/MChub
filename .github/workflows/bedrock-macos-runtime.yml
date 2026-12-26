@@ -156,10 +156,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Vulkan loader 是纯 C 工程,但 cmake 配置 + 编译在 Intel runner 上要 35-45 分钟,
+      # 且构建配方几乎不变,缓存后后续迭代可以直接跳过(仅当脚本变更时重编)。
+      - name: 缓存 Vulkan loader 构建结果
+        id: loader-cache
+        uses: actions/cache@v4
+        with:
+          path: artifacts/runtime/vulkan-loader
+          key: vulkan-loader-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/mcbe-macos/build-vulkan-loader.sh') }}
+
       - name: 安装 CMake
+        if: steps.loader-cache.outputs.cache-hit != 'true'
         run: brew install --quiet cmake
 
       - name: 构建 Vulkan-Loader
+        if: steps.loader-cache.outputs.cache-hit != 'true'
         run: ./scripts/mcbe-macos/build-vulkan-loader.sh
 
       - name: 上传产物
