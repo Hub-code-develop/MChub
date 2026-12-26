@@ -71,7 +71,11 @@ public sealed class McbeMacOSRuntime
     /// <summary>DXMT 的 Wine unixlib(winemetal.so),需放进 <see cref="WineUnixLibraryDirectory"/>。</summary>
     public string DxmtUnixLibrary => Path.Combine(DxmtDirectory, "winemetal.so");
 
-    /// <summary>DXMT 的 PE 模块(d3d11.dll 等),需放进实例目录与前缀 system32。</summary>
+    /// <summary>
+    /// DXMT 的 PE 模块(d3d11/d3d10core/dxgi/winemetal)。它们是 winebuild 产出的
+    /// builtin 风格 DLL,必须覆盖进 <see cref="WineWindowsLibraryDirectory"/>
+    /// 才能被加载;放进实例目录或前缀 system32 会被拒绝。
+    /// </summary>
     public string DxmtWindowsModule(string fileName) => Path.Combine(DxmtDirectory, fileName);
 
     /// <summary>必需文件是否齐全。</summary>

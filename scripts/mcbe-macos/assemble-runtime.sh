@@ -145,6 +145,20 @@ echo "FreeType:$FREETYPE_SONAME"
 log "重写 render/lib 内第三方 dylib 依赖为 @loader_path"
 relink_render_libs
 
+log "把 DXMT 的 PE 模块装进 Wine builtin 目录(D3D11 -> Metal)"
+# DXMT 的 d3d11/dxgi/d3d10core 由 build-dxmt.sh 用本运行时的 winebuild 链接
+# libwinecrt0 产出,是带 .wine 标记的 builtin 风格 PE。Wine 对这种模块只能走
+# builtin 加载:一旦把它们放到实例目录/前缀 system32 并配
+# WINEDLLOVERRIDES="d3d11=n",load_dll 会在 open 之后直接返回
+# STATUS_DLL_NOT_FOUND(实测 d3d11.dll/d3d12.dll 都是这个结果),基岩版于是退回
+# OpenGL 并 abort。因此这里直接覆盖 Wine 自带的同名 builtin,让默认的
+# "builtin 优先"顺序命中 DXMT。
+for module in d3d11.dll d3d10core.dll dxgi.dll winemetal.dll; do
+  [ -f "$RUNTIME/render/dxmt/$module" ] || continue
+  cp -f "$RUNTIME/render/dxmt/$module" "$RUNTIME/wine/lib/wine/x86_64-windows/$module"
+done
+cp -f "$RUNTIME/render/dxmt/winemetal.so" "$RUNTIME/wine/lib/wine/x86_64-unix/winemetal.so"
+
 log "关键检查:wine 内是否自带 GDK 组件"
 ls -1 "$RUNTIME/wine/lib/wine/x86_64-windows" | grep -i -E 'xgameruntime|xgameruntime' || true
 ls -1 "$RUNTIME/wine/lib/wine/x86_64-unix" | grep -i xgameruntime || true

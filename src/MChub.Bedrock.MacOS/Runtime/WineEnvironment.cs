@@ -6,11 +6,18 @@ namespace MChub.Bedrock.MacOS;
 public static class WineEnvironment
 {
     /// <summary>
-    /// 用 native 的 DXMT 覆盖 Wine 自带的 d3d11/d3d10/dxgi(D3D11 -> Metal);
-    /// d3d12 仍走 vkd3d-proton,xgameruntime 走 WineGDK 的 XUser 实现。
+    /// 用 native 的 dxmt 模块覆盖 Wine 自带的 d3d11/d3d10/dxgi(D3D11 -> Metal);
+    /// d3d12 走 vkd3d-proton,xgameruntime 走 WineGDK 的 XUser 实现。
     /// </summary>
-    private const string DllOverrides =
-        "d3d11,d3d10core,dxgi=n;d3d12,d3d12core=n;xgameruntime=n,b";
+    /// <remarks>
+    /// 注意这里**不能**对 d3d11/d3d10core/dxgi 写 <c>=n</c>。DXMT 的这几个模块是用
+    /// winebuild 链接 libwinecrt0 编出来的 builtin 风格 PE,一旦被强制成 native,
+    /// Wine 的 load_dll 会直接返回 STATUS_DLL_NOT_FOUND,基岩版随后退回 OpenGL 并
+    /// abort。正确做法是让它们以 builtin 身份出现在
+    /// <c>wine/lib/wine/x86_64-windows</c> 里(见 assemble-runtime.sh),用默认的
+    /// "builtin 优先"顺序加载。
+    /// </remarks>
+    private const string DllOverrides = "d3d12,d3d12core=n;xgameruntime=n,b";
 
     public static Dictionary<string, string> Create(McbeMacOSRuntime runtime, string prefixPath)
     {

@@ -173,10 +173,14 @@ public sealed class BedrockLaunch : IBedrockLaunch
     /// macOS 上因 MoltenVK 缺少 geometryShader 无法建出适配器,所以这里换成 DXMT。
     /// </summary>
     /// <remarks>
-    /// Wine 解析 native DLL 时并不使用 <c>WINEDLLPATH</c>:它按标准 Windows 搜索顺序查找
-    /// (实例目录 → system32 → …),GDK 版部分加载还会限制在 system32。因此 PE 模块必须
-    /// 同时落到实例目录和前缀 system32;只有 <c>winemetal.so</c>(Wine unixlib)放在
-    /// wine 的 <c>x86_64-unix</c> 目录下。
+    /// DXMT 的 PE 模块是 build-dxmt.sh 用 winebuild 链接 libwinecrt0 编出来的
+    /// builtin 风格 DLL,只能按 builtin 加载:放进实例目录或前缀 system32 并配
+    /// <c>WINEDLLOVERRIDES=...=n</c> 时,Wine 的 load_dll 会在打开文件后直接返回
+    /// STATUS_DLL_NOT_FOUND(实测 d3d11/d3d12 都是这个结果,基岩版随后退回 OpenGL
+    /// 并 abort)。所以这里覆盖 <c>wine/lib/wine/x86_64-windows</c> 下的同名模块,
+    /// 让默认的"builtin 优先"顺序命中 DXMT;只有 <c>winemetal.so</c>(Wine unixlib)
+    /// 放进 <c>x86_64-unix</c>。打包时 assemble-runtime.sh 已经做过同样的事,
+    /// 这里作为运行期兜底(例如用户替换了 DXMT 版本)。
     /// </remarks>
     private void EnsureDirect3DMetal(MacBedrockRuntime runtime)
     {
@@ -195,13 +199,12 @@ public sealed class BedrockLaunch : IBedrockLaunch
                 File.Copy(bundled.DxmtUnixLibrary,
                     Path.Combine(bundled.WineUnixLibraryDirectory, "winemetal.so"), true);
 
-            Directory.CreateDirectory(runtime.System32);
+            Directory.CreateDirectory(bundled.WineWindowsLibraryDirectory);
             foreach (var module in new[] { "d3d11.dll", "d3d10core.dll", "dxgi.dll", "winemetal.dll" })
             {
                 var from = Path.Combine(source, module);
                 if (!File.Exists(from)) continue;
-                File.Copy(from, Path.Combine(_instanceConfig.InstancePath, module), true);
-                File.Copy(from, Path.Combine(runtime.System32, module), true);
+                File.Copy(from, Path.Combine(bundled.WineWindowsLibraryDirectory, module), true);
             }
         }
         catch (IOException exception)
