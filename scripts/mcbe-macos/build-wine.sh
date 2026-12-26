@@ -296,10 +296,29 @@ if "NtQueryWnfStateData" not in src:
 else:
     print("ntdll.spec 已含 NtQueryWnfStateData,跳过")
 
-if any("NtQueryWnfStateData(" in open(p, errors="ignore").read()
-       for p in glob.glob(os.path.join(unix_dir, "*.c"))):
-    print("ntdll unix 侧已实现 NtQueryWnfStateData,跳过")
-    sys.exit(0)
+implemented = any("NtQueryWnfStateData(" in open(p, errors="ignore").read()
+                  for p in glob.glob(os.path.join(unix_dir, "*.c")))
+
+# syscall.c 的 syscalls[] 直接引用 unix 侧函数名,只有 spec 里标 @ stub 的条目才会
+# 生成 SYSCALL_STUB 包装;-syscall 的「已实现」条目必须自己提供可见原型,否则
+# syscall.c 编译期报 "use of undeclared identifier 'NtQueryWnfStateData'"。
+# 原型补进 unix_private.h(syscall.c 第 35 行已 include 它)。
+header = os.path.join(unix_dir, "unix_private.h")
+proto = """
+/* WineGDK: WNF 查询的 syscall 原型;实现见 unix/sync.c,
+ * syscall.c 的 syscalls[] 表需要可见声明。 */
+NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id,
+                                     const void *explicit_scope, ULONG *change_stamp,
+                                     void *buffer, ULONG *length );
+"""
+if not os.path.isfile(header):
+    sys.exit("找不到 dlls/ntdll/unix/unix_private.h,无法补 WNF 原型")
+elif "NtQueryWnfStateData(" not in open(header, errors="ignore").read():
+    with open(header, "a", encoding="utf-8") as f:
+        f.write(proto)
+    print("已在 dlls/ntdll/unix/unix_private.h 追加 NtQueryWnfStateData 原型")
+else:
+    print("unix_private.h 已含 NtQueryWnfStateData 原型,跳过")
 
 stub = """
 /* WineGDK: WNF state subscription is not backed by the Wine server on macOS.
@@ -314,9 +333,12 @@ NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id
     return (NTSTATUS)0xC0000277; /* STATUS_WNF_NAME_NOT_FOUND */
 }
 """
-with open(target, "a", encoding="utf-8") as f:
-    f.write(stub)
-print("已在 dlls/ntdll/unix/sync.c 追加 NtQueryWnfStateData 实现")
+if implemented:
+    print("ntdll unix 侧已实现 NtQueryWnfStateData,跳过实现追加")
+else:
+    with open(target, "a", encoding="utf-8") as f:
+        f.write(stub)
+    print("已在 dlls/ntdll/unix/sync.c 追加 NtQueryWnfStateData 实现")
 PYEOF
 
 log "生成 configure / Makefile / spec"
