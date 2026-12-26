@@ -200,9 +200,34 @@ jobs:
           name: mcbe-macos-vulkan-loader
           path: artifacts/runtime/vulkan-loader
 
+      # 同一次 run 的其余产物提前下载。除了 Vulkan loader 之外,这些产物只在最后的
+      # 汇总步骤才用到,原本放在构建之后;但 macOS runner 侧访问 artifact 服务偶发
+      # DNS 抖动(实测 "Failed to ListArtifacts: Unable to make request: ENOTFOUND" ),
+      # 一次抖动就让前面两小时半的 Wine/DXMT 构建全部作废。提前下载 + 重试可以
+      # 让这类故障在成本最低的时刻暴露。
+      - name: 下载同次运行的其余产物(xodus / 渲染栈 / WinAppSDK 桩)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            if gh run download "$GITHUB_RUN_ID" -n mcbe-macos-xodus-service -D artifacts/runtime/xodus \
+               && gh run download "$GITHUB_RUN_ID" -n mcbe-macos-render-stack -D artifacts/runtime/render \
+               && gh run download "$GITHUB_RUN_ID" -n mcbe-macos-winappsdk-stub -D artifacts/runtime/winappsdk; then
+              echo "产物下载完成(第 $attempt 次尝试)"
+              exit 0
+            fi
+            echo "第 $attempt 次下载失败,20 秒后重试"
+            sleep 20
+          done
+          echo "::error::下载同次运行的产物失败"
+          exit 1
+
       - name: 缓存 Wine 构建结果
         id: wine-cache
-        uses: actions/cache@v4
+        # 用 restore 而不是 cache:cache 的保存发生在作业收尾阶段,作业一旦在后续
+        # 步骤失败(例如下载产物时 DNS 抖动)缓存就不会落盘,下一次又要重编两个半小时。
+        # 这里改成 restore + 构建成功后立刻显式 save,保证成果不会白丢。
+        uses: actions/cache/restore@v4
         with:
           path: artifacts/runtime/wine
           # v3:Wine 需带 Vulkan 支持(configure 的 -lvulkan 链接检查),且构建时
@@ -247,6 +272,13 @@ jobs:
           VULKAN_LOADER_DIR: ${{ github.workspace }}/artifacts/runtime/vulkan-loader
         run: ./scripts/mcbe-macos/build-wine.sh
 
+      - name: 保存 Wine 构建结果
+        if: steps.wine-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: artifacts/runtime/wine
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v9
+
       - name: Wine 缓存命中,校验产物
         if: steps.wine-cache.outputs.cache-hit == 'true'
         run: |
@@ -259,25 +291,13 @@ jobs:
           fi
           artifacts/runtime/wine/bin/wine --version || true
 
-      - name: 下载 xodus-service
-        uses: actions/download-artifact@v7
-        with:
-          name: mcbe-macos-xodus-service
-          path: artifacts/runtime/xodus
-
-      - name: 下载渲染栈
-        uses: actions/download-artifact@v7
-        with:
-          name: mcbe-macos-render-stack
-          path: artifacts/runtime/render
-
       # 上游预编译的 DXMT 是对 Wine 8.16 编译的,它的 winemetal.so 与本运行时的
       # Wine 11.14(WineGDK)unixlib 协议不匹配,LoadLibrary("d3d11.dll") 会返回
       # STATUS_DLL_NOT_FOUND,基岩版因此退回 OpenGL 并 abort。这里用上面刚构建
       # 出的 Wine 树作为 wine_install_path 重新编译 DXMT,覆盖渲染栈里的预编译件。
       - name: 缓存 DXMT 构建结果
         id: dxmt-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: artifacts/runtime/render/dxmt
           key: dxmt-${{ env.DXMT_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/mcbe-macos/build-dxmt.sh', 'scripts/mcbe-macos/build-wine.sh') }}
@@ -309,11 +329,12 @@ jobs:
           WINE_INSTALL: artifacts/runtime/wine
           OUT: artifacts/runtime/render/dxmt
 
-      - name: 下载 WinAppSDK Bootstrapper 桩
-        uses: actions/download-artifact@v7
+      - name: 保存 DXMT 构建结果
+        if: steps.dxmt-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
         with:
-          name: mcbe-macos-winappsdk-stub
-          path: artifacts/runtime/winappsdk
+          path: artifacts/runtime/render/dxmt
+          key: dxmt-${{ env.DXMT_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/mcbe-macos/build-dxmt.sh', 'scripts/mcbe-macos/build-wine.sh') }}
 
       - name: 确保可执行位
         run: chmod +x artifacts/runtime/xodus/xodus-service
