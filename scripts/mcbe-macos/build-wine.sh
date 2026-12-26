@@ -546,8 +546,11 @@ PYEOF
 # `wine: Call from ... to unimplemented function ... aborting`,整局直接以退出码 3 结束,
 # 所以这里按最小语义补齐:WNF 订阅按"没有状态"处理,等待完成包/ALPC 返回
 # STATUS_NOT_IMPLEMENTED,包管理类返回 ERROR_NOT_FOUND,主题动画返回 E_NOTIMPL。
-# 这些桩都放在各 DLL 目录下新建的 winegdk_stubs.c 里(make_makefiles 会自动收进
-# SOURCES),避免改动上游既有文件带来的合并冲突。
+# 这些桩都放在各 DLL 目录下新建的 winegdk_stubs.c 里,避免改动上游既有文件带来的
+# 合并冲突。注意:tools/make_makefiles 并不是扫描目录,而是用 `git ls-files -c` 取文件
+# 列表,未加入索引的新文件不会被写进 SOURCES —— 那样 spec 里已声明导出、实现却根本不
+# 参与链接,kernel32 会在链接期报一排 "undefined reference to PackageFamilyNameFromFullName"
+# 之类的错误。因此写完桩文件后必须先 git add,再跑 make_makefiles。
 log "补丁:补齐 WinAppSDK/XAML/CoreMessaging 依赖的 ntdll/shcore/kernel32/uxtheme/user32 导出"
 python3 - "$SRC" <<'PYEOF'
 import os, sys
@@ -616,7 +619,6 @@ long WINAPI NtAlpcQueryInformation( unsigned long port, long info_class, void *b
 
 SHCORE_IMPL = """
 #include "windef.h"
-#include "winbase.h"
 
 /* Feature-state subscriptions are not implemented; unsubscribing is a no-op. */
 long WINAPI UnsubscribeFeatureStateChangeNotification( void *notification )
@@ -628,9 +630,11 @@ long WINAPI UnsubscribeFeatureStateChangeNotification( void *notification )
 
 KERNEL32_IMPL = """
 #include "windef.h"
-#include "winbase.h"
 #include "winerror.h"
 
+/* 只包含 windef.h:winbase.h 会连带引入 mingw 的 memoryapi.h / threadpoolapiset.h,
+ * 其中 OfferVirtualMemory / SetThreadpoolWaitEx 的原型与本文件的桩不一致(参数类型不同),
+ * 会变成 "conflicting types" 编译错误。 */
 /* The app model (MSIX packaging) is not available under Wine. Report "not found"
  * instead of aborting the process; WinAppSDK falls back to unpackaged mode. */
 long WINAPI PackageFamilyNameFromFullName( const void *full_name, unsigned long *length, void *family_name )
@@ -702,7 +706,6 @@ long WINAPI ReclaimVirtualMemory( const void *address, unsigned long size )
 
 UXTHEME_IMPL = """
 #include "windef.h"
-#include "winbase.h"
 
 /* Storyboard animation properties are not implemented; XAML treats E_NOTIMPL as
  * "no animation" and falls back to instant transitions. */
@@ -731,7 +734,6 @@ long WINAPI GetThemeAnimationProperty( long theme, int storyboard, int target, i
 
 USER32_IMPL = """
 #include "windef.h"
-#include "winbase.h"
 
 /* Touch hit-testing geometry is not implemented; report "not inside" so callers
  * skip proximity handling instead of aborting. */
@@ -827,6 +829,9 @@ for dll, spec_name, symbols, impl_name, impl_code in TARGETS:
         f.write(impl_code)
     print("%s: spec 追加 %d 个导出,实现写入 %s" % (dll, len(added), impl_name))
 PYEOF
+
+log "把新建的桩源文件加入 git 索引(make_makefiles 只认 git ls-files 里的文件)"
+git -C "$SRC" add -A
 
 log "生成 configure / Makefile / spec"
 cd "$SRC"
