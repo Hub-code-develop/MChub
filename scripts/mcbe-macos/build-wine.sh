@@ -262,33 +262,55 @@ else:
     sys.exit("XAsyncSchedule 结构与预期不符,无法安全打补丁")
 PYEOF
 
-# WineGDK 的 ntdll syscall 表里有 NtQueryWnfStateData,但 unix 侧没有实现,
-# 游戏启动早期经 syscall 指令直接调用时 Wine 报
-# "Call ... to unimplemented function ntdll.dll.NtQueryWnfStateData, aborting"
-# 并直接 exit code=3。按 Windows 语义,没有 WNF 订阅/状态时返回
-# STATUS_WNF_NAME_NOT_FOUND(0xC0000277),让基岩版继续走未登录/游戏内登录流程。
-log "补丁:ntdll 补 NtQueryWnfStateData 最小实现(WNF 状态不存在)"
-python3 - "$SRC/dlls/ntdll/unix" <<'PYEOF'
+# Wine 前缀里的 GameInputRedistService.exe 从 ntdll.dll 导入 NtQueryWnfStateData,
+# 但上游 WineGDK 的 ntdll.spec 既没有该导出也没有 unix 侧实现,Wine loader 只能
+# 生成 unimplemented function stub,游戏启动早期一调用就 abort(exit code=3)。
+# 这里补 spec 的 -syscall 导出 + unix 侧最小实现;按 Windows 语义,没有 WNF
+# 订阅/状态时返回 STATUS_WNF_NAME_NOT_FOUND(0xC0000277),让基岩版继续走
+# 未登录/游戏内登录流程。
+log "补丁:ntdll 补 NtQueryWnfStateData 导出与最小实现(WNF 状态不存在)"
+python3 - "$SRC/dlls/ntdll" <<'PYEOF'
 import glob, os, sys
 
-unix_dir = sys.argv[1]
+ntdll_dir = sys.argv[1]
+unix_dir = os.path.join(ntdll_dir, "unix")
+spec = os.path.join(ntdll_dir, "ntdll.spec")
+target = os.path.join(unix_dir, "sync.c")
+if not os.path.isfile(spec):
+    sys.exit("找不到 dlls/ntdll/ntdll.spec,无法补 WNF 导出")
+if not os.path.isfile(target):
+    sys.exit("找不到 dlls/ntdll/unix/sync.c,无法追加 WNF 补丁")
+
+# Wine 前缀里的 GameInputRedistService.exe 从 ntdll.dll 导入 NtQueryWnfStateData。
+# 上游 WineGDK 的 ntdll.spec 没有该导出,Wine loader 为它生成 unimplemented
+# function stub,游戏启动早期调用即 abort(exit code=3)。加 -syscall 导出行后,
+# make_specfiles 会分配 syscall 号并把它放进 ntsyscalls.h 的 ALL_SYSCALLS,
+# syscall.c 的 syscalls[] 数组再引用 unix 侧同名符号(下面追加的实现)。
+decl = "@ stdcall -syscall NtQueryWnfStateData(ptr ptr ptr ptr ptr ptr)\n"
+src = open(spec, encoding="utf-8").read()
+if "NtQueryWnfStateData" not in src:
+    if not src.endswith("\n"):
+        src += "\n"
+    open(spec, "w", encoding="utf-8").write(src + decl)
+    print("已在 ntdll.spec 追加 NtQueryWnfStateData 的 -syscall 导出")
+else:
+    print("ntdll.spec 已含 NtQueryWnfStateData,跳过")
+
 if any("NtQueryWnfStateData(" in open(p, errors="ignore").read()
        for p in glob.glob(os.path.join(unix_dir, "*.c"))):
     print("ntdll unix 侧已实现 NtQueryWnfStateData,跳过")
     sys.exit(0)
 
-target = os.path.join(unix_dir, "sync.c")
-if not os.path.isfile(target):
-    sys.exit("找不到 dlls/ntdll/unix/sync.c,无法追加 WNF 补丁")
-
 stub = """
 /* WineGDK: WNF state subscription is not backed by the Wine server on macOS.
- * Return STATUS_WNF_NAME_NOT_FOUND so titles fall back to their normal
- * no-state path instead of aborting on an unimplemented syscall. */
+ * Return STATUS_WNF_NAME_NOT_FOUND so callers (GameInput, Game Bar, ...) fall
+ * back to their normal no-state path instead of aborting on a missing export. */
 NTSTATUS WINAPI NtQueryWnfStateData( const void *state_name, const void *type_id,
                                      const void *explicit_scope, ULONG *change_stamp,
                                      void *buffer, ULONG *length )
 {
+    (void)state_name; (void)type_id; (void)explicit_scope;
+    (void)change_stamp; (void)buffer; (void)length;
     return (NTSTATUS)0xC0000277; /* STATUS_WNF_NAME_NOT_FOUND */
 }
 """

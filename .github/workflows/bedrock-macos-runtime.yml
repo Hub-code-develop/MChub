@@ -210,7 +210,11 @@ jobs:
           # v7:产物改为保留 include/ 与 lib/wine/x86_64-windows/*.a。build-dxmt.sh
           # 把这棵树作为 DXMT 的 wine_install_path,需要 Wine 头文件与
           # libwinecrt0.a/libntdll.a/libdbghelp.a 才能就地交叉编译 winemetal。
-          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v7
+          # v8:build-wine.sh 在 ntdll 的 unix 侧补了 NtQueryWnfStateData 最小实现
+          # (返回 STATUS_WNF_NAME_NOT_FOUND)。基岩版启动早期直接 syscall 调用它,
+          # 旧缓存没有实现会打印 "unimplemented function ... aborting" 并 exit code=3。
+          # 旧缓存必须重编,否则 macOS 真机永远停在 WNF 这关。
+          key: wine-gdk-${{ env.WINE_GDK_REF }}-${{ runner.os }}-${{ runner.arch }}-v8
 
       - name: 构建 Wine(WineGDK,x86_64)
         if: steps.wine-cache.outputs.cache-hit != 'true'
@@ -262,9 +266,14 @@ jobs:
           # 对策:
           #   1) 禁止 brew 升级任何已有 formula,只装 llvm@15(bottle 可正常下载);
           #   2) meson/ninja 是纯 Python 工具,改用 pip 安装,完全绕开 brew 依赖链。
+          # 另外 DXMT 的 win64 交叉编译需要 mingw-w64 与 bison。平时 Wine 由
+          # build-wine.sh 负责装它们,但 Wine 命中缓存时该脚本不运行,而 DXMT 缓存
+          # 又可能因 build-wine.sh 变更失效需要重编 —— 这一步必须自带依赖,
+          # 否则报「缺少 mingw-w64 交叉编译器」(CI 实测)。
           export HOMEBREW_NO_INSTALL_UPGRADE=1
           export HOMEBREW_NO_AUTO_UPDATE=1
-          brew install --quiet llvm@15
+          brew install --quiet llvm@15 mingw-w64 bison
+          brew link --overwrite --force mingw-w64 bison 2>/dev/null || true
           # runner 的 Python 是 PEP 668 外部管理环境,pip 直接装会被拒;用 venv 隔离。
           python3 -m venv "$RUNNER_TEMP/dxmt-venv"
           source "$RUNNER_TEMP/dxmt-venv/bin/activate"
