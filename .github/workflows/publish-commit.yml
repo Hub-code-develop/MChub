@@ -10,7 +10,7 @@ on:
 # commit 通道只关心「最新快照」，所以新推送直接取消仍在跑的旧构建。
 concurrency:
   group: publish-commit
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # 显式收敛 GITHUB_TOKEN 权限（对应 CodeQL: actions/missing-workflow-permissions）。
 # 与已验证可用的 publish-release.yml 取同一组合 —— 这两个权限就是发布流程实际需要的全部：
