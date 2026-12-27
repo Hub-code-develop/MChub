@@ -45,6 +45,7 @@ internal sealed class XUserSession
 		}
 		catch (JsonException)
 		{
+			XUserBridge.Warn("会话校验失败：JSON 解析错误");
 			return null;
 		}
 		byte[] array;
@@ -54,25 +55,30 @@ internal sealed class XUserSession
 		}
 		catch (FormatException)
 		{
+			XUserBridge.Warn("会话校验失败：ecc_private_blob_b64 不是合法 base64");
 			return null;
 		}
 		if (array == null || array.Length != 104)
 		{
+			XUserBridge.Warn("会话校验失败：ecc 私钥 blob 长度=" + (array?.Length ?? -1) + "（应为 104）");
 			return null;
 		}
 		XUserSigningKey xUserSigningKey = XUserSigningKey.ImportPrivateBlob(array);
 		CryptographicOperations.ZeroMemory(array);
 		if (xUserSigningKey == null)
 		{
+			XUserBridge.Warn("会话校验失败：ecc 私钥无法导入（BCrypt/NativeAOT 环境）");
 			return null;
 		}
 		if (!TryParseNonZeroDecimal(xUserSessionDocument.xbl_xuid, out var parsed))
 		{
+			XUserBridge.Warn("会话校验失败：xbl_xuid 非十进制正整数 | value=" + xUserSessionDocument.xbl_xuid);
 			return null;
 		}
 		ulong localId = (TryParseNonZeroDecimal(xUserSessionDocument.xbl_uhs, out var parsed2) ? parsed2 : parsed);
 		if (string.IsNullOrWhiteSpace(xUserSessionDocument.xbl_gamertag))
 		{
+			XUserBridge.Warn("会话校验失败：xbl_gamertag 为空");
 			return null;
 		}
 		uint num;
@@ -100,18 +106,22 @@ internal sealed class XUserSession
 		List<XUserTokenRecord> list = new List<XUserTokenRecord>(4);
 		if (!TryToken(xUserSessionDocument.xbl_token, xUserSessionDocument.xbl_uhs, "http://xboxlive.com", xUserSessionDocument.xbl_token_expiry_epoch, list))
 		{
+			XUserBridge.Warn("会话校验失败：xbl 令牌无效 | token=" + (string.IsNullOrEmpty(xUserSessionDocument.xbl_token) ? "empty" : "set") + " | uhs=" + (xUserSessionDocument.xbl_uhs ?? "<null>") + " | expiry=" + (xUserSessionDocument.xbl_token_expiry_epoch ?? "<null>"));
 			return null;
 		}
 		if (!TryToken(xUserSessionDocument.sisu_token, xUserSessionDocument.sisu_uhs, CheckedRp(xUserSessionDocument.sisu_rp, "https://b980a380.minecraft.playfabapi.com/"), xUserSessionDocument.sisu_expiry_epoch, list))
 		{
+			XUserBridge.Warn("会话校验失败：sisu 令牌无效 | expiry=" + (xUserSessionDocument.sisu_expiry_epoch ?? "<null>"));
 			return null;
 		}
 		if (!TryToken(xUserSessionDocument.mp_token, xUserSessionDocument.mp_uhs, CheckedRp(xUserSessionDocument.mp_rp, "https://multiplayer.minecraft.net/"), xUserSessionDocument.mp_expiry_epoch, list))
 		{
+			XUserBridge.Warn("会话校验失败：mp 令牌无效 | expiry=" + (xUserSessionDocument.mp_expiry_epoch ?? "<null>"));
 			return null;
 		}
 		if (!TryToken(xUserSessionDocument.realms_token, xUserSessionDocument.realms_uhs, CheckedRp(xUserSessionDocument.realms_rp, "https://pocket.realms.minecraft.net/"), xUserSessionDocument.realms_expiry_epoch, list))
 		{
+			XUserBridge.Warn("会话校验失败：realms 令牌无效 | expiry=" + (xUserSessionDocument.realms_expiry_epoch ?? "<null>"));
 			return null;
 		}
 		bool flag = xUserSessionDocument.lic_token != null;
