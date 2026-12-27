@@ -274,10 +274,11 @@ jobs:
     # (steps=0, 2026-12-23 连续两次)。改用同为 arm64 的 macos-15,容量池与 26 独立,
     # 保持与「官方 SDK 10.0.400 + arm64」已验证构建链一致。
     runs-on: macos-15
-    needs: [prepare, bedrock-macos-runtime]
-    # 运行时作业可能因 Homebrew(Intel Tier 3 无 bottle)等外部原因失败,而 .app 只需要
-    # 运行时工件本身。这里不再因为运行时作业失败而跳过打包,改用下面的回退步骤复用
-    # 最近一次成功的运行时工件。
+    # 不再等待 bedrock-macos-runtime:该作业在 macOS Intel 上要现场源码编译
+    # Homebrew 依赖(gnutls→python@3.15),动辄一小时且可能被外部原因打断。
+    # .app 只需要运行时工件,下面的步骤会等 native components 就绪,并在本次运行的
+    # 运行时工件缺失时回退到已验证运行的产物。
+    needs: [prepare]
     if: ${{ always() && needs.prepare.result == 'success' }}
     env:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
@@ -359,6 +360,23 @@ jobs:
         run: |
           echo '${{ needs.prepare.outputs.version_json }}' > ./assets/conf/version-ci.txt
           echo 'app' > ./assets/conf/package-type.txt
+
+      - name: Wait for Bedrock native components
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # mac-dmg 不再依赖 bedrock-macos-runtime 作业,但 native components 仍由它产出
+          # (约 3 分钟)。这里等工件出现,避免 download-artifact 抢跑失败。
+          for i in $(seq 1 60); do
+            if gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+                 --jq '.artifacts[].name' 2>/dev/null | grep -qx mcbe-macos-native-components; then
+              echo "mcbe-macos-native-components 已就绪"
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::等待 mcbe-macos-native-components 超时"
+          exit 1
 
       - name: Download Bedrock native components
         uses: actions/download-artifact@v7
