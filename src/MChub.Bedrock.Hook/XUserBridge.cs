@@ -114,19 +114,23 @@ internal static class XUserBridge
 
 	private static byte[]? LoadSessionPayload()
 	{
+		// macOS 等没有管道服务端的场景由启动器直接下发会话文件，必须优先走这条快路径：
+		// 管道轮询会阻塞到超时（十几秒），期间游戏已经开始查询 XUser。
+		string? path = Environment.GetEnvironmentVariable("MCHUB_XUSER_SESSION");
+		if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+		{
+			Info("使用启动器下发的会话文件 | path=" + path);
+			return File.ReadAllBytes(path);
+		}
+
 		byte[]? payload = XUserPipeClient.ReceiveSessionPayload();
 		if (payload != null)
 		{
 			return payload;
 		}
-		string? path = Environment.GetEnvironmentVariable("MCHUB_XUSER_SESSION");
-		if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-		{
-			Warn("会话管道与会话文件均不可用；不安装 QueryApiImpl Hook | session=" + (path ?? "<unset>"));
-			return null;
-		}
-		Info("使用启动器下发的会话文件 | path=" + path);
-		return File.ReadAllBytes(path);
+
+		Warn("会话管道与会话文件均不可用；不安装 QueryApiImpl Hook | session=" + (path ?? "<unset>"));
+		return null;
 	}
 
 	private unsafe static bool InstallHook(XUserSession session)
