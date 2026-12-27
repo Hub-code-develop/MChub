@@ -18,11 +18,11 @@ internal sealed class XUserSigningKey : IDisposable
 
 	private const int SignatureHeaderSize = 76;
 
-	private readonly ECDsa _ecdsa;
+	private readonly P256Signer _signer;
 
-	private XUserSigningKey(ECDsa ecdsa)
+	private XUserSigningKey(P256Signer signer)
 	{
-		_ecdsa = ecdsa;
+		_signer = signer;
 	}
 
 	public static XUserSigningKey? ImportPrivateBlob(byte[] blob)
@@ -36,26 +36,12 @@ internal sealed class XUserSigningKey : IDisposable
 		byte[] array3 = blob.AsSpan(72, 32).ToArray();
 		try
 		{
-			ECDsa eCDsa = ECDsa.Create();
-			try
+			P256Signer? p256Signer = P256Signer.Create(array, array2, array3);
+			if (p256Signer == null)
 			{
-				eCDsa.ImportParameters(new ECParameters
-				{
-					Curve = ECCurve.NamedCurves.nistP256,
-					Q = new ECPoint
-					{
-						X = array,
-						Y = array2
-					},
-					D = array3
-				});
+				return null;
 			}
-			catch
-			{
-				eCDsa.Dispose();
-				throw;
-			}
-			return new XUserSigningKey(eCDsa);
+			return new XUserSigningKey(p256Signer);
 		}
 		catch
 		{
@@ -103,7 +89,7 @@ internal sealed class XUserSigningKey : IDisposable
 		byte[] hashAndReset = incrementalHash.GetHashAndReset();
 		try
 		{
-			byte[] array = _ecdsa.SignHash(hashAndReset, DSASignatureFormat.IeeeP1363FixedFieldConcatenation);
+			byte[] array = _signer.SignHash(hashAndReset);
 			if (array.Length != 64)
 			{
 				throw new CryptographicException("invalid signature size");
@@ -147,6 +133,5 @@ internal sealed class XUserSigningKey : IDisposable
 
 	public void Dispose()
 	{
-		_ecdsa.Dispose();
 	}
 }
