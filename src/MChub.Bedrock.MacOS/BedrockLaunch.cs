@@ -54,12 +54,27 @@ public sealed class BedrockLaunch : IBedrockLaunch
         await EnsurePrefixAsync(runtime, cancellationToken).ConfigureAwait(false);
         EnsureWinAppSdkBootstrapStub(runtime);
         EnsureDirect3DMetal(runtime);
+        string? xuserSessionPath = null;
         if (Authentication != null)
         {
             // 令牌注入失败不阻断启动：降级为游戏内自行登录。
             try
             {
                 await SetRefreshTokenAsync(runtime, Authentication.RefreshToken, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception exception) when (exception is not OperationCanceledException)
+            {
+                Log(BedrockLogLevel.Warning,
+                    string.Format(CommonLanguageManager.Instance.bedrockLaunch_macRefreshTokenFailed.CurrentValue(),
+                        exception.Message));
+            }
+
+            // 游戏内的 MChub.XUserHook 需要一份已签名的 Xbox 会话（XUID / XSTS / UHS）。
+            // macOS 没有 Win32 命名管道服务端，改为写会话文件并经由环境变量下发。
+            try
+            {
+                xuserSessionPath = await new MacXUserSession()
+                    .PrepareAsync(runtime, Authentication, cancellationToken).ConfigureAwait(false);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -81,6 +96,8 @@ public sealed class BedrockLaunch : IBedrockLaunch
         if (_instanceConfig.EnableCreatorEditor)
             startInfo.ArgumentList.Add("minecraft://creator/?Editor=true");
         ApplyRuntimeEnvironment(startInfo, runtime);
+        if (xuserSessionPath != null)
+            startInfo.Environment["MCHUB_XUSER_SESSION"] = MacBedrockRuntime.ToWinePath(xuserSessionPath);
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         process.OutputDataReceived += (_, args) => ForwardLog(args.Data, BedrockLogLevel.Information);

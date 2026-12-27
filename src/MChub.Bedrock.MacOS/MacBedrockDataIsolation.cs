@@ -30,6 +30,11 @@ internal static class MacBedrockDataIsolation
         PrepareLaunchInfo(config, log);
         DeployResource("MChub.Preload.dll", Path.Combine(config.InstancePath, PreloadName));
         DeployResource("MChub.Bootstrap.dll", Path.Combine(config.InstancePath, BootstrapName));
+        // MChub.Preload.dll 会扫描 preload 目录并按文件名加载 MChub.XUserHook.dll，
+        // 由它接管游戏内的 QueryApiImpl(CLSID_XUserImpl)，从而拿到真正的 Xbox 登录态。
+        var preloadDirectory = Path.Combine(config.InstancePath, "preload");
+        Directory.CreateDirectory(preloadDirectory);
+        DeployResource("MChub.XUserHook.dll", Path.Combine(preloadDirectory, "MChub.XUserHook.dll"));
         WriteConfig(config);
         AddImport(executable, BootstrapName, "Load");
     }

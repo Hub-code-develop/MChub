@@ -76,10 +76,10 @@ internal static class XUserBridge
 			Warn("XUser Bridge 已存在活动会话；跳过重复初始化");
 			return;
 		}
-		byte[] array;
+		byte[]? array;
 		try
 		{
-			array = XUserPipeClient.ReceiveSessionPayload();
+			array = LoadSessionPayload();
 		}
 		catch (Exception ex)
 		{
@@ -88,7 +88,7 @@ internal static class XUserBridge
 		}
 		if (array == null)
 		{
-			Info("未检测到 BMCBL 安全一次性管道；不安装 QueryApiImpl Hook；继续使用官方 XUser 登录");
+			Info("未检测到 BMCBL 安全会话；不安装 QueryApiImpl Hook；继续使用官方 XUser 登录");
 			return;
 		}
 		XUserSession xUserSession;
@@ -112,6 +112,23 @@ internal static class XUserBridge
 		}
 	}
 
+	private static byte[]? LoadSessionPayload()
+	{
+		byte[]? payload = XUserPipeClient.ReceiveSessionPayload();
+		if (payload != null)
+		{
+			return payload;
+		}
+		string? path = Environment.GetEnvironmentVariable("MCHUB_XUSER_SESSION");
+		if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+		{
+			Warn("会话管道与会话文件均不可用；不安装 QueryApiImpl Hook | session=" + (path ?? "<unset>"));
+			return null;
+		}
+		Info("使用启动器下发的会话文件 | path=" + path);
+		return File.ReadAllBytes(path);
+	}
+
 	private unsafe static bool InstallHook(XUserSession session)
 	{
 		nint num = NativeMethods.GetModuleHandleW("xgameruntime.dll");
@@ -128,9 +145,9 @@ internal static class XUserBridge
 			text = "bloader-system32-preload";
 		}
 		string text2 = ModulePath(num);
-		if (text2 == null || !VerifySystemRuntimePath(text2))
+		if (text2 == null || !VerifyRuntimePath(text2))
 		{
-			Error("refusing to hook a non-System32 xgameruntime.dll | path=" + (text2 ?? "<unavailable>"));
+			Error("refusing to hook an unexpected xgameruntime.dll | path=" + (text2 ?? "<unavailable>"));
 			return false;
 		}
 		Info("系统原生 xgameruntime.dll 已就绪 | source=" + text + " | path=" + text2);
@@ -196,6 +213,22 @@ internal static class XUserBridge
 			return null;
 		}
 		return new string(array, 0, (int)moduleFileNameW);
+	}
+
+	private static bool VerifyRuntimePath(string actual)
+	{
+		if (VerifySystemRuntimePath(actual))
+		{
+			return true;
+		}
+		// Wine（含 macOS 的 WineGDK 运行时）把 xgameruntime.dll 放在运行时目录而不是
+		// System32 下，此时模块名仍然只有它自己，接受该路径即可（本 Hook 只接管 XUser）。
+		if (!string.Equals(Path.GetFileName(actual), "xgameruntime.dll", StringComparison.OrdinalIgnoreCase))
+		{
+			return false;
+		}
+		Info("接受 Wine 运行时内的 xgameruntime.dll | path=" + actual);
+		return true;
 	}
 
 	private static bool VerifySystemRuntimePath(string actual)

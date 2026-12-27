@@ -135,12 +135,21 @@ jobs:
         run: |
           msbuild src/MChub.Bedrock.Bootstrap/MChub.Bedrock.Bootstrap.vcxproj /p:Configuration=Release /p:Platform=x64 /m
 
+      # 游戏内的 Xbox 登录由 MChub.XUserHook 接管（Hook QueryApiImpl 的 CLSID_XUserImpl）。
+      # macOS 侧此前没有部署它，导致基岩版只能落到 WineGDK 的未登录桩实现上，启动后弹
+      # 提示并退出。这里与 Preload/Bootstrap 一起新鲜构建并随工件回填。
+      - name: 构建 MChub.XUserHook(NativeAOT win-x64 共享库)
+        shell: pwsh
+        run: |
+          dotnet publish src/MChub.Bedrock.Hook/MChub.Bedrock.Hook.csproj -c Release
+
       - name: 汇总产物
         shell: bash
         run: |
           mkdir -p artifacts/runtime/native-components
           cp src/MChub.Bedrock.Preload/MChub.Preload.dll artifacts/runtime/native-components/
           cp src/MChub.Bedrock.Bootstrap/MChub.Bootstrap.dll artifacts/runtime/native-components/
+          cp src/MChub.Bedrock.Hook/MChub.XUserHook.dll artifacts/runtime/native-components/
           ls -l artifacts/runtime/native-components
 
       - name: 上传产物

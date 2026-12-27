@@ -367,7 +367,9 @@ jobs:
           # 必须在构建 App 之前就位;否则内嵌的仍是仓库里陈旧的 Portal 构建产物。
           cp .native-components/MChub.Preload.dll ./src/MChub.Bedrock.Preload/MChub.Preload.dll
           cp .native-components/MChub.Bootstrap.dll ./src/MChub.Bedrock.Bootstrap/MChub.Bootstrap.dll
-          ls -l ./src/MChub.Bedrock.Preload/MChub.Preload.dll ./src/MChub.Bedrock.Bootstrap/MChub.Bootstrap.dll
+          # Xbox 登录 Hook 同样内嵌并由 BundleApp 部署到实例的 preload 目录。
+          cp .native-components/MChub.XUserHook.dll ./src/MChub.Bedrock.Hook/MChub.XUserHook.dll
+          ls -l ./src/MChub.Bedrock.Preload/MChub.Preload.dll ./src/MChub.Bedrock.Bootstrap/MChub.Bootstrap.dll ./src/MChub.Bedrock.Hook/MChub.XUserHook.dll
 
       - name: Build macOS App
         # 编译用官方 SDK（上面已实测：CodeNet SDK 的编译器在 CI 的 mac 宿主上必崩）。
