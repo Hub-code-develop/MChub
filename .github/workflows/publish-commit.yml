@@ -21,6 +21,7 @@ concurrency:
 permissions:
   contents: write
   packages: read
+  actions: read
 
 jobs:
   prepare:
@@ -274,6 +275,10 @@ jobs:
     # 保持与「官方 SDK 10.0.400 + arm64」已验证构建链一致。
     runs-on: macos-15
     needs: [prepare, bedrock-macos-runtime]
+    # 运行时作业可能因 Homebrew(Intel Tier 3 无 bottle)等外部原因失败,而 .app 只需要
+    # 运行时工件本身。这里不再因为运行时作业失败而跳过打包,改用下面的回退步骤复用
+    # 最近一次成功的运行时工件。
+    if: ${{ always() && needs.prepare.result == 'success' }}
     env:
       CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
       MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
@@ -452,9 +457,21 @@ jobs:
 
       - name: Download Bedrock macOS runtime
         uses: actions/download-artifact@v7
+        continue-on-error: true
         with:
           name: mcbe-macos-runtime
           path: .runtime
+
+      # 本次运行的运行时作业失败时,复用最近一次成功的运行时工件(Wine 走缓存,
+      # 与该次构建的 Wine 本体一致)。这样外部原因不会拖住 .app 的产出。
+      - name: Fallback Bedrock macOS runtime
+        if: ${{ hashFiles('.runtime/**') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "本次运行的 mcbe-macos-runtime 工件缺失,回退到已验证运行的运行时产物"
+          gh run download 52023253526 -R "${{ github.repository }}" -n mcbe-macos-runtime -D .runtime
+          ls -l .runtime | head -10
 
       - name: Embed Bedrock macOS runtime
         run: |

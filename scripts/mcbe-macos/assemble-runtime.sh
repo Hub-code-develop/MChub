@@ -43,8 +43,14 @@ RENDER_LIB="$RUNTIME/render/lib"
 mkdir -p "$RENDER_LIB"
 
 # vulkan-loader 在 macOS Intel 上没有 bottle,由 build-vulkan-loader.sh 自建。
-brew install --quiet freetype gnutls
+# macOS Intel 属于 Homebrew Tier 3:没有 bottle,gnutls 的依赖链(含 python@3.15)会从
+# 源码编译,最后常常只因 /usr/local/bin 的符号链接冲突而让 brew 以 1 退出。
+# 我们只关心 Cellar 里的 dylib,链接失败不应中断打包,所以这里放宽为「尽力安装」。
+brew install --quiet freetype gnutls || brew link --overwrite --force freetype gnutls 2>/dev/null || true
 BREW="$(brew --prefix)"
+if ! brew list --versions gnutls >/dev/null 2>&1; then
+  fail "找不到 GnuTLS(brew gnutls 安装失败)"
+fi
 
 # Wine 的 unix 侧按 soname dlopen(win32u.so 里能看到确切名字)。把 dylib 及其
 # Homebrew 依赖一并收进 render/lib。注意 dyld 的 DYLD_FALLBACK_LIBRARY_PATH 只对
